@@ -1,0 +1,1193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Abroadly | Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --bg: #0B0F19;
+            --card: #131A2A;
+            --card2: #1A233A;
+            --accent: #F5C97A;
+            --text: #ffffff;
+            --sub: #9ca3af;
+            --border: rgba(255, 255, 255, 0.07);
+            --green: #22c55e;
+            --red: #ef4444;
+            --blue: #60a5fa;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            position: relative;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+            filter: blur(100px);
+        }
+
+        body::before {
+            top: -150px; right: -150px;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(245,201,122,0.08) 0%, transparent 70%);
+            animation: glow-pulse 6s ease-in-out infinite;
+        }
+
+        body::after {
+            bottom: -150px; left: -100px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(96,165,250,0.06) 0%, transparent 70%);
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* TOP BAR */
+        .top-bar {
+            background: rgba(19, 26, 42, 0.85);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--border);
+            padding: 0.9rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            font-size: 1.2rem;
+            color: var(--accent);
+            text-decoration: none;
+        }
+
+        .badge {
+            background: rgba(245, 201, 122, 0.1);
+            color: var(--accent);
+            border: 1px solid rgba(245, 201, 122, 0.3);
+            border-radius: 20px;
+            padding: 0.2rem 0.75rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .top-right {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .refresh-info {
+            font-size: 0.75rem;
+            color: var(--sub);
+        }
+
+        #refresh-count {
+            color: var(--accent);
+            font-weight: 700;
+        }
+
+        /* LAYOUT */
+        .container {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 2rem 1.5rem;
+        }
+
+        /* STATS */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, rgba(19, 26, 42, 0.85), rgba(11, 15, 25, 0.95));
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 30px -12px rgba(0,0,0,0.5), 0 0 15px rgba(245,201,122,0.05);
+            border-color: rgba(245, 201, 122, 0.3);
+        }
+
+        .stat-icon {
+            width: 44px;
+            height: 44px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .stat-icon.total {
+            background: rgba(245, 201, 122, 0.12);
+            color: var(--accent);
+        }
+
+        .stat-icon.verified {
+            background: rgba(34, 197, 94, 0.12);
+            color: var(--green);
+        }
+
+        .stat-icon.pending {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--red);
+        }
+
+        .stat-icon.mentors {
+            background: rgba(139, 92, 246, 0.12);
+            color: #a78bfa;
+        }
+
+        .stat-icon.students {
+            background: rgba(96, 165, 250, 0.12);
+            color: var(--blue);
+        }
+
+        .stat-num {
+            font-size: 1.8rem;
+            font-weight: 700;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 0.72rem;
+            color: var(--sub);
+            margin-top: 2px;
+            font-weight: 500;
+        }
+
+        /* TOOLBAR */
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .search-wrap {
+            position: relative;
+            flex: 1;
+            min-width: 200px;
+            max-width: 360px;
+        }
+
+        .search-wrap input {
+            width: 100%;
+            padding: 0.55rem 0.9rem 0.55rem 2.4rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .search-wrap input:focus {
+            border-color: rgba(245, 201, 122, 0.4);
+        }
+
+        .search-wrap i {
+            position: absolute;
+            left: 0.7rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--sub);
+            pointer-events: none;
+        }
+
+        select.filter-select {
+            padding: 0.55rem 0.9rem;
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85rem;
+            outline: none;
+            cursor: pointer;
+        }
+
+        .btn {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0.55rem 1rem;
+            border-radius: 10px;
+            border: none;
+            font-family: inherit;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s, transform 0.1s;
+        }
+
+        .btn:active {
+            transform: scale(0.96);
+        }
+
+        .btn-accent {
+            background: linear-gradient(135deg, var(--accent) 0%, #f3bc58 100%);
+            color: #0B0F19;
+            box-shadow: 0 4px 15px rgba(245, 201, 122, 0.2);
+        }
+
+        .btn-accent:hover {
+            box-shadow: 0 6px 20px rgba(245, 201, 122, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .ml-auto {
+            margin-left: auto;
+        }
+
+        /* TABLE */
+        .table-card {
+            background: linear-gradient(135deg, rgba(19, 26, 42, 0.85), rgba(11, 15, 25, 0.95));
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            overflow: hidden;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.5);
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            text-align: left;
+            padding: 0.85rem 1.25rem;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--sub);
+            font-weight: 600;
+            border-bottom: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.02);
+            white-space: nowrap;
+        }
+
+        td {
+            padding: 0.9rem 1.25rem;
+            font-size: 0.83rem;
+            border-bottom: 1px solid var(--border);
+            vertical-align: middle;
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        tr:hover td {
+            background: rgba(255, 255, 255, 0.02);
+        }
+
+        .user-cell {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border);
+            background: rgba(245, 201, 122, 0.1);
+            flex-shrink: 0;
+        }
+
+        .avatar-fallback {
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            background: rgba(245, 201, 122, 0.12);
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+            flex-shrink: 0;
+        }
+
+        .user-name {
+            font-weight: 600;
+            font-size: 0.85rem;
+        }
+
+        .user-email {
+            font-size: 0.72rem;
+            color: var(--sub);
+            margin-top: 1px;
+        }
+
+        .pill {
+            padding: 0.18rem 0.65rem;
+            border-radius: 999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            display: inline-block;
+        }
+
+        .pill.student {
+            background: rgba(96, 165, 250, 0.12);
+            color: var(--blue);
+        }
+
+        .pill.mentor {
+            background: rgba(245, 201, 122, 0.12);
+            color: var(--accent);
+        }
+
+        .pill.verified {
+            background: rgba(34, 197, 94, 0.12);
+            color: var(--green);
+        }
+
+        .pill.unverified {
+            background: rgba(239, 68, 68, 0.12);
+            color: var(--red);
+        }
+
+        .actions {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .action-btn {
+            width: 30px;
+            height: 30px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: rgba(255, 255, 255, 0.03);
+            color: var(--sub);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover.del {
+            background: rgba(239, 68, 68, 0.12);
+            border-color: rgba(239, 68, 68, 0.3);
+            color: var(--red);
+        }
+
+        .action-btn:hover.edit {
+            background: rgba(96, 165, 250, 0.12);
+            border-color: rgba(96, 165, 250, 0.3);
+            color: var(--blue);
+        }
+
+        .action-btn:hover.verify {
+            background: rgba(34, 197, 94, 0.12);
+            border-color: rgba(34, 197, 94, 0.3);
+            color: var(--green);
+        }
+
+        .action-btn:hover.msg {
+            background: rgba(139, 92, 246, 0.12);
+            border-color: rgba(139, 92, 246, 0.3);
+            color: #a78bfa;
+        }
+
+        /* MODALS */
+        .modal-bg {
+            position: fixed;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.75);
+            backdrop-filter: blur(4px);
+            z-index: 200;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.25s;
+        }
+
+        .modal-bg.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        .modal {
+            background: linear-gradient(135deg, rgba(19, 26, 42, 0.9), rgba(11, 15, 25, 0.95));
+            backdrop-filter: blur(30px);
+            border: 1px solid rgba(245, 201, 122, 0.2);
+            border-radius: 20px;
+            padding: 2rem;
+            width: 100%;
+            max-width: 480px;
+            transform: translateY(16px) scale(0.98);
+            transition: transform 0.25s, box-shadow 0.25s;
+            box-shadow: 0 25px 60px -12px rgba(0,0,0,0.6), 0 0 30px rgba(245,201,122,0.1);
+        }
+
+        .modal-bg.show .modal {
+            transform: translateY(0) scale(1);
+        }
+
+        .modal h3 {
+            font-size: 1.1rem;
+            font-weight: 700;
+            margin-bottom: 1.25rem;
+            color: var(--text);
+        }
+
+        .modal label {
+            font-size: 0.78rem;
+            color: var(--sub);
+            font-weight: 600;
+            display: block;
+            margin-bottom: 0.3rem;
+            margin-top: 0.85rem;
+        }
+
+        .modal input,
+        .modal select,
+        .modal textarea {
+            width: 100%;
+            padding: 0.6rem 0.9rem;
+            background: var(--card2);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 0.85rem;
+            outline: none;
+            transition: border-color 0.2s;
+            resize: vertical;
+            min-height: 40px;
+        }
+
+        .modal input:focus,
+        .modal select:focus,
+        .modal textarea:focus {
+            border-color: rgba(245, 201, 122, 0.4);
+        }
+
+        .modal-footer {
+            display: flex;
+            gap: 0.75rem;
+            justify-content: flex-end;
+            margin-top: 1.5rem;
+        }
+
+        .btn-ghost {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid var(--border);
+            color: var(--text);
+        }
+
+        .btn-ghost:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .btn-red {
+            background: rgba(239, 68, 68, 0.15);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+            color: var(--red);
+        }
+
+        .btn-red:hover {
+            background: rgba(239, 68, 68, 0.25);
+        }
+
+        .btn-green {
+            background: rgba(34, 197, 94, 0.15);
+            border: 1px solid rgba(34, 197, 94, 0.3);
+            color: var(--green);
+        }
+
+        .btn-green:hover {
+            background: rgba(34, 197, 94, 0.25);
+        }
+
+        /* TOAST */
+        .toast {
+            position: fixed;
+            bottom: 24px;
+            left: 50%;
+            transform: translateX(-50%) translateY(80px);
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 0.85rem 1.5rem;
+            font-size: 0.85rem;
+            font-weight: 600;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            z-index: 999;
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            pointer-events: none;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .toast.show {
+            opacity: 1;
+            transform: translateX(-50%) translateY(0);
+        }
+
+        .toast.success {
+            border-color: rgba(34, 197, 94, 0.4);
+        }
+
+        .toast.error {
+            border-color: rgba(239, 68, 68, 0.4);
+        }
+
+        .loading-row {
+            text-align: center;
+            padding: 3rem;
+            color: var(--sub);
+        }
+
+        .empty-row {
+            text-align: center;
+            padding: 3rem;
+            color: var(--sub);
+        }
+
+        .empty-icon {
+            width: 40px;
+            height: 40px;
+            margin: 0 auto 1rem;
+            opacity: 0.3;
+        }
+
+        .country-flag {
+            font-size: 0.9rem;
+            margin-right: 2px;
+        }
+
+        .mentor-detail {
+            font-size: 0.72rem;
+            color: var(--sub);
+        }
+
+        /* user info tooltip */
+        [data-tooltip] {
+            position: relative;
+            cursor: pointer;
+        }
+
+        [data-tooltip]:hover::after {
+            content: attr(data-tooltip);
+            position: absolute;
+            bottom: calc(100% + 6px);
+            left: 50%;
+            transform: translateX(-50%);
+            background: #1f2937;
+            color: white;
+            font-size: 0.7rem;
+            padding: 4px 8px;
+            border-radius: 6px;
+            white-space: nowrap;
+            z-index: 99;
+            pointer-events: none;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Top Bar -->
+    <div class="top-bar">
+        <a href="landingpage.html" class="logo">
+            <i data-lucide="globe" style="width:20px;height:20px;"></i>
+            Abroadly
+        </a>
+        <div class="top-right">
+            <span class="refresh-info">Auto-refresh in <span id="refresh-count">30</span>s</span>
+            <span class="badge">Admin Panel</span>
+        </div>
+    </div>
+
+    <div class="container">
+        <!-- Stats -->
+        <div class="stats">
+            <div class="stat-card">
+                <div class="stat-icon total"><i data-lucide="users" style="width:20px;height:20px;"></i></div>
+                <div>
+                    <div class="stat-num" id="count-total">–</div>
+                    <div class="stat-label">Total Users</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon verified"><i data-lucide="check-circle" style="width:20px;height:20px;"></i></div>
+                <div>
+                    <div class="stat-num" id="count-verified">–</div>
+                    <div class="stat-label">Verified</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon pending"><i data-lucide="clock" style="width:20px;height:20px;"></i></div>
+                <div>
+                    <div class="stat-num" id="count-pending">–</div>
+                    <div class="stat-label">Unverified</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon mentors"><i data-lucide="graduation-cap" style="width:20px;height:20px;"></i>
+                </div>
+                <div>
+                    <div class="stat-num" id="count-mentors">–</div>
+                    <div class="stat-label">Mentors</div>
+                </div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon students"><i data-lucide="book-open" style="width:20px;height:20px;"></i></div>
+                <div>
+                    <div class="stat-num" id="count-students">–</div>
+                    <div class="stat-label">Students</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Toolbar -->
+        <div class="toolbar">
+            <div class="search-wrap">
+                <i data-lucide="search" style="width:15px;height:15px;"></i>
+                <input type="text" id="search-input" placeholder="Search by name or email..." oninput="applyFilters()">
+            </div>
+            <select class="filter-select" id="role-filter" onchange="applyFilters()">
+                <option value="">All Roles</option>
+                <option value="student">Students</option>
+                <option value="mentor">Mentors</option>
+            </select>
+            <select class="filter-select" id="verify-filter" onchange="applyFilters()">
+                <option value="">All Status</option>
+                <option value="verified">Verified</option>
+                <option value="unverified">Unverified</option>
+            </select>
+            <button class="btn btn-accent ml-auto" onclick="loadUsers()">
+                <i data-lucide="refresh-cw" style="width:14px;height:14px;"></i>
+                Refresh
+            </button>
+        </div>
+
+        <div class="table-card" style="margin-bottom:1rem;padding:1.25rem;">
+            <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:1rem;flex-wrap:wrap;margin-bottom:1rem;">
+                <div>
+                    <h3 style="margin:0 0 0.35rem;color:white;font-size:1rem;">Admin Broadcast Notifications</h3>
+                    <p style="margin:0;color:var(--sub);font-size:0.82rem;">Send database-backed admin updates to all users, only mentors, or only students.</p>
+                </div>
+                <span class="role-badge mentor-badge">Admin type</span>
+            </div>
+            <div style="display:grid;grid-template-columns:180px 1fr;gap:0.9rem;margin-bottom:0.9rem;">
+                <select id="broadcast-audience" class="filter-select" style="width:100%;">
+                    <option value="all">All users</option>
+                    <option value="students">Students only</option>
+                    <option value="mentors">Mentors only</option>
+                </select>
+                <input type="text" id="broadcast-title" placeholder="e.g. Product update" style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.08);color:white;border-radius:12px;padding:0.8rem 0.95rem;outline:none;">
+            </div>
+            <textarea id="broadcast-body" rows="4" placeholder="Write the admin notification that should appear in dashboard notifications..." style="width:100%;background:#0f172a;border:1px solid rgba(255,255,255,0.08);color:white;border-radius:12px;padding:0.9rem 1rem;outline:none;resize:vertical;min-height:120px;"></textarea>
+            <div style="display:flex;justify-content:flex-end;margin-top:1rem;">
+                <button class="btn btn-accent" id="send-broadcast-btn"><i data-lucide="megaphone" style="width:14px;height:14px;"></i>Send Broadcast</button>
+            </div>
+        </div>
+
+        <!-- User Table -->
+        <div class="table-card">
+            <div class="table-wrap">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                            <th>Joined</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="users-tbody">
+                        <tr>
+                            <td colspan="6" class="loading-row">
+                                <div style="display:flex;align-items:center;gap:0.75rem;justify-content:center;">
+                                    <i data-lucide="loader-2"
+                                        style="width:20px;height:20px;animation:spin 1s linear infinite;"></i>
+                                    Loading users...
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- DELETE MODAL -->
+    <div class="modal-bg" id="delete-modal">
+        <div class="modal">
+            <h3>⚠️ Delete User</h3>
+            <p style="color:var(--sub);font-size:0.85rem;line-height:1.6;">Are you sure you want to permanently delete
+                <strong id="delete-name" style="color:white;"></strong>? This action cannot be undone.</p>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('delete-modal')">Cancel</button>
+                <button class="btn btn-red" id="confirm-delete-btn"><i data-lucide="trash-2"
+                        style="width:14px;height:14px;"></i>Delete</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- EDIT MODAL -->
+    <div class="modal-bg" id="edit-modal">
+        <div class="modal">
+            <h3>✏️ Edit User</h3>
+            <input type="hidden" id="edit-user-id">
+            <label>Name</label>
+            <input type="text" id="edit-name">
+            <label>Role</label>
+            <select id="edit-role">
+                <option value="student">Student</option>
+                <option value="mentor">Mentor</option>
+            </select>
+            <label>Email Verified</label>
+            <select id="edit-verified">
+                <option value="true">✅ Verified</option>
+                <option value="false">❌ Not Verified</option>
+            </select>
+            <div id="mentor-edit-fields">
+                <label>Country</label>
+                <input type="text" id="edit-country" placeholder="e.g. Germany">
+                <label>Specialty</label>
+                <input type="text" id="edit-specialty" placeholder="e.g. Computer Science">
+                <label>Hourly Rate (USD)</label>
+                <input type="number" id="edit-hourlyRate" placeholder="e.g. 15" min="0">
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('edit-modal')">Cancel</button>
+                <button class="btn btn-accent" id="confirm-edit-btn"><i data-lucide="save"
+                        style="width:14px;height:14px;"></i>Save Changes</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MESSAGE MODAL -->
+    <div class="modal-bg" id="message-modal">
+        <div class="modal">
+            <h3>💬 Send Message to <span id="msg-user-name"></span></h3>
+            <input type="hidden" id="msg-user-id">
+            <label>Subject</label>
+            <input type="text" id="msg-subject" placeholder="e.g. Account Update">
+            <label>Message</label>
+            <textarea id="msg-body" rows="5" placeholder="Write your message here..."></textarea>
+            <div class="modal-footer">
+                <button class="btn btn-ghost" onclick="closeModal('message-modal')">Cancel</button>
+                <button class="btn btn-accent" id="confirm-msg-btn"><i data-lucide="send"
+                        style="width:14px;height:14px;"></i>Send Message</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- USER INFO MODAL -->
+    <div class="modal-bg" id="info-modal">
+        <div class="modal" style="max-width:560px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+                <h3 style="margin:0;">👤 User Details</h3>
+                <button class="action-btn" onclick="closeModal('info-modal')" style="border:none;"><i data-lucide="x"
+                        style="width:16px;height:16px;"></i></button>
+            </div>
+            <div id="info-content"></div>
+        </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast" id="toast" role="alert">
+        <span id="toast-msg"></span>
+    </div>
+
+    <style>
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+
+    <script>
+        const ADMIN_KEY = 'abroadly_admin_2024';
+        const BASE_URL = 'http://localhost:3000';
+        let allUsers = [];
+        let refreshTimer = 30;
+        let countdownInterval;
+
+        // ─── FETCH & RENDER USERS ───────────────────────────────
+        async function loadUsers() {
+            const tbody = document.getElementById('users-tbody');
+            tbody.innerHTML = `<tr><td colspan="6" class="loading-row"><div style="display:flex;align-items:center;gap:0.75rem;justify-content:center;"><i data-lucide="loader-2" style="width:20px;height:20px;animation:spin 1s linear infinite;"></i>Loading users...</div></td></tr>`;
+            lucide.createIcons();
+
+            try {
+                const res = await fetch(`${BASE_URL}/api/admin/users`, { headers: { 'x-admin-key': ADMIN_KEY } });
+                if (!res.ok) throw new Error('Auth failed');
+                allUsers = await res.json();
+                updateStats();
+                applyFilters();
+                resetRefreshTimer();
+            } catch (err) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-row" style="color:#ef4444;">❌ Cannot connect to server. Make sure <code>node server.js</code> is running.</td></tr>`;
+            }
+        }
+
+        function updateStats() {
+            document.getElementById('count-total').textContent = allUsers.length;
+            document.getElementById('count-verified').textContent = allUsers.filter(u => u.isVerified).length;
+            document.getElementById('count-pending').textContent = allUsers.filter(u => !u.isVerified).length;
+            document.getElementById('count-mentors').textContent = allUsers.filter(u => u.role === 'mentor').length;
+            document.getElementById('count-students').textContent = allUsers.filter(u => u.role === 'student').length;
+        }
+
+        function applyFilters() {
+            const search = document.getElementById('search-input').value.toLowerCase();
+            const role = document.getElementById('role-filter').value;
+            const verify = document.getElementById('verify-filter').value;
+
+            let filtered = allUsers.filter(u => {
+                const matchSearch = !search || u.name.toLowerCase().includes(search) || u.email.toLowerCase().includes(search);
+                const matchRole = !role || u.role === role;
+                const matchVerify = !verify || (verify === 'verified' ? u.isVerified : !u.isVerified);
+                return matchSearch && matchRole && matchVerify;
+            });
+            renderUsers(filtered);
+        }
+
+        const flagMap = { 'France': '🇫🇷', 'Germany': '🇩🇪', 'Canada': '🇨🇦', 'UK': '🇬🇧', 'USA': '🇺🇸' };
+
+        function renderUsers(users) {
+            const tbody = document.getElementById('users-tbody');
+            if (!users.length) {
+                tbody.innerHTML = `<tr><td colspan="6" class="empty-row"><div class="empty-icon"><i data-lucide="search-x" style="width:40px;height:40px;"></i></div>No users found</td></tr>`;
+                lucide.createIcons();
+                return;
+            }
+
+            tbody.innerHTML = users.map(u => {
+                const date = u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '–';
+                const flag = flagMap[u.country] || '';
+                const avatarHtml = u.avatar && !u.avatar.startsWith('https://ui-avatars')
+                    ? `<img class="avatar" src="${u.avatar}" alt="${u.name}" onerror="this.style.display='none'">`
+                    : `<div class="avatar-fallback">${(u.name || 'U').charAt(0).toUpperCase()}</div>`;
+
+                const mentorDetails = u.role === 'mentor' && u.country
+                    ? `<div class="mentor-detail">${flag} ${u.country}${u.specialty ? ' · ' + u.specialty : ''}${u.hourlyRate ? ' · $' + u.hourlyRate + '/hr' : ''}</div>`
+                    : '';
+
+                const verifyBtn = !u.isVerified
+                    ? `<button class="action-btn verify" onclick="verifyUser('${u._id}','${u.name}')" data-tooltip="Verify"><i data-lucide="check-circle" style="width:14px;height:14px;"></i></button>`
+                    : '';
+
+                return `
+                    <tr id="row-${u._id}">
+                        <td>
+                            <div class="user-cell">
+                                ${avatarHtml}
+                                <div>
+                                    <div class="user-name">${u.name || '–'}</div>
+                                    <div class="user-email">${u.email}</div>
+                                </div>
+                            </div>
+                        </td>
+                        <td><span class="pill ${u.role}">${u.role}</span></td>
+                        <td><span class="pill ${u.isVerified ? 'verified' : 'unverified'}">${u.isVerified ? '✅ Verified' : '⏳ Pending'}</span></td>
+                        <td>
+                            <div>${mentorDetails || '<span style="color:var(--sub);font-size:0.75rem;">—</span>'}</div>
+                        </td>
+                        <td style="color:var(--sub);font-size:0.78rem;white-space:nowrap;">${date}</td>
+                        <td>
+                            <div class="actions">
+                                <button class="action-btn" onclick="openInfoModal('${u._id}')" data-tooltip="View Details"><i data-lucide="eye" style="width:14px;height:14px;"></i></button>
+                                <button class="action-btn edit" onclick="openEditModal('${u._id}')" data-tooltip="Edit"><i data-lucide="pencil" style="width:14px;height:14px;"></i></button>
+                                ${verifyBtn}
+                                <button class="action-btn msg" onclick="openMessageModal('${u._id}','${u.name}')" data-tooltip="Send Message"><i data-lucide="mail" style="width:14px;height:14px;"></i></button>
+                                <button class="action-btn del" onclick="openDeleteModal('${u._id}','${u.name}')" data-tooltip="Delete"><i data-lucide="trash-2" style="width:14px;height:14px;"></i></button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            lucide.createIcons();
+        }
+
+        // ─── VIEW DETAIL ────────────────────────────────────────
+        function openInfoModal(id) {
+            const u = allUsers.find(x => x._id === id);
+            if (!u) return;
+            const flag = flagMap[u.country] || '';
+            const joined = u.createdAt ? new Date(u.createdAt).toLocaleString('en-GB') : '–';
+            const avatarHtml = u.avatar
+                ? `<img src="${u.avatar}" style="width:64px;height:64px;border-radius:50%;object-fit:cover;border:2px solid rgba(245,201,122,0.3);">`
+                : `<div style="width:64px;height:64px;border-radius:50%;background:rgba(245,201,122,0.1);display:flex;align-items:center;justify-content:center;font-size:1.5rem;font-weight:700;color:var(--accent);">${(u.name || 'U').charAt(0).toUpperCase()}</div>`;
+
+            document.getElementById('info-content').innerHTML = `
+                <div style="display:flex;gap:1rem;align-items:flex-start;margin-bottom:1.25rem;padding-bottom:1.25rem;border-bottom:1px solid var(--border);">
+                    ${avatarHtml}
+                    <div>
+                        <div style="font-size:1.1rem;font-weight:700;">${u.name}</div>
+                        <div style="color:var(--sub);font-size:0.8rem;margin-top:2px;">${u.email}</div>
+                        <div style="display:flex;gap:0.5rem;margin-top:0.5rem;">
+                            <span class="pill ${u.role}">${u.role}</span>
+                            <span class="pill ${u.isVerified ? 'verified' : 'unverified'}">${u.isVerified ? 'Verified' : 'Unverified'}</span>
+                        </div>
+                    </div>
+                </div>
+                <div style="display:grid;grid-template-columns:1fr 1fr;gap:0.75rem 1.5rem;font-size:0.82rem;">
+                    <div><div style="color:var(--sub);font-size:0.7rem;margin-bottom:2px;">USER ID</div><div style="font-family:monospace;font-size:0.72rem;color:var(--accent);word-break:break-all;">${u._id}</div></div>
+                    <div><div style="color:var(--sub);font-size:0.7rem;margin-bottom:2px;">JOINED</div><div>${joined}</div></div>
+                    ${u.role === 'mentor' ? `
+                    <div><div style="color:var(--sub);font-size:0.7rem;margin-bottom:2px;">COUNTRY</div><div>${flag} ${u.country || '–'}</div></div>
+                    <div><div style="color:var(--sub);font-size:0.7rem;margin-bottom:2px;">SPECIALTY</div><div>${u.specialty || '–'}</div></div>
+                    <div><div style="color:var(--sub);font-size:0.7rem;margin-bottom:2px;">LANGUAGES</div><div>${(u.languages || []).join(', ') || '–'}</div></div>
+                    <div><div style="color:var(--sub);font-size:0.7rem;margin-bottom:2px;">HOURLY RATE</div><div>${u.hourlyRate ? '$' + u.hourlyRate + '/hr' : '–'}</div></div>
+                    <div><div style="color:var(--sub);font-size:0.7rem;margin-bottom:2px;">RATING</div><div>${u.rating || '–'} ⭐ (${u.reviewsCount || 0} reviews)</div></div>
+                    <div><div style="color:var(--sub);font-size:0.7rem;margin-bottom:2px;">DOC VERIFIED</div><div>${u.isDocumentVerified ? '✅ Yes' : '❌ No'}</div></div>
+                    ` : ''}
+                </div>
+            `;
+            openModal('info-modal');
+        }
+
+        // ─── DELETE ──────────────────────────────────────────────
+        let pendingDeleteId = null;
+        function openDeleteModal(id, name) {
+            pendingDeleteId = id;
+            document.getElementById('delete-name').textContent = name;
+            openModal('delete-modal');
+        }
+        document.getElementById('confirm-delete-btn').onclick = async () => {
+            if (!pendingDeleteId) return;
+            const btn = document.getElementById('confirm-delete-btn');
+            btn.disabled = true;
+            btn.innerHTML = 'Deleting...';
+            try {
+                const res = await fetch(`${BASE_URL}/api/admin/users/${pendingDeleteId}`, { method: 'DELETE', headers: { 'x-admin-key': ADMIN_KEY } });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                allUsers = allUsers.filter(u => u._id !== pendingDeleteId);
+                updateStats();
+                applyFilters();
+                closeModal('delete-modal');
+                showToast('✅ ' + data.message, 'success');
+            } catch (err) {
+                showToast('❌ ' + err.message, 'error');
+            } finally { btn.disabled = false; btn.innerHTML = '<i data-lucide="trash-2" style="width:14px;height:14px;"></i>Delete'; lucide.createIcons(); }
+        };
+
+        // ─── EDIT ────────────────────────────────────────────────
+        let pendingEditId = null;
+        function openEditModal(id) {
+            const u = allUsers.find(x => x._id === id);
+            if (!u) return;
+            pendingEditId = id;
+            document.getElementById('edit-user-id').value = id;
+            document.getElementById('edit-name').value = u.name || '';
+            document.getElementById('edit-role').value = u.role || 'student';
+            document.getElementById('edit-verified').value = u.isVerified ? 'true' : 'false';
+            document.getElementById('edit-country').value = u.country || '';
+            document.getElementById('edit-specialty').value = u.specialty || '';
+            document.getElementById('edit-hourlyRate').value = u.hourlyRate || '';
+            document.getElementById('mentor-edit-fields').style.display = u.role === 'mentor' ? 'block' : 'none';
+            document.getElementById('edit-role').onchange = (e) => {
+                document.getElementById('mentor-edit-fields').style.display = e.target.value === 'mentor' ? 'block' : 'none';
+            };
+            openModal('edit-modal');
+        }
+        document.getElementById('confirm-edit-btn').onclick = async () => {
+            if (!pendingEditId) return;
+            const btn = document.getElementById('confirm-edit-btn');
+            btn.disabled = true;
+            btn.textContent = 'Saving...';
+            const body = {
+                name: document.getElementById('edit-name').value,
+                role: document.getElementById('edit-role').value,
+                isVerified: document.getElementById('edit-verified').value === 'true',
+                country: document.getElementById('edit-country').value,
+                specialty: document.getElementById('edit-specialty').value,
+                hourlyRate: parseFloat(document.getElementById('edit-hourlyRate').value) || undefined,
+            };
+            try {
+                const res = await fetch(`${BASE_URL}/api/admin/users/${pendingEditId}`, { method: 'PUT', headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY }, body: JSON.stringify(body) });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                const idx = allUsers.findIndex(u => u._id === pendingEditId);
+                if (idx !== -1) allUsers[idx] = data.user;
+                updateStats();
+                applyFilters();
+                closeModal('edit-modal');
+                showToast('✅ User updated successfully!', 'success');
+            } catch (err) {
+                showToast('❌ ' + err.message, 'error');
+            } finally { btn.disabled = false; btn.innerHTML = '<i data-lucide="save" style="width:14px;height:14px;"></i>Save Changes'; lucide.createIcons(); }
+        };
+
+        // ─── VERIFY ──────────────────────────────────────────────
+        async function verifyUser(id, name) {
+            if (!confirm(`Manually verify account for ${name}?`)) return;
+            try {
+                const res = await fetch(`${BASE_URL}/api/admin/verify/${id}`, { method: 'POST', headers: { 'x-admin-key': ADMIN_KEY } });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                const idx = allUsers.findIndex(u => u._id === id);
+                if (idx !== -1) allUsers[idx].isVerified = true;
+                updateStats();
+                applyFilters();
+                showToast(`✅ ${name} is now verified!`, 'success');
+            } catch (err) {
+                showToast('❌ ' + err.message, 'error');
+            }
+        }
+
+        // ─── SEND MESSAGE ─────────────────────────────────────────
+        function openMessageModal(id, name) {
+            document.getElementById('msg-user-id').value = id;
+            document.getElementById('msg-user-name').textContent = name;
+            document.getElementById('msg-subject').value = '';
+            document.getElementById('msg-body').value = '';
+            openModal('message-modal');
+        }
+        document.getElementById('confirm-msg-btn').onclick = async () => {
+            const id = document.getElementById('msg-user-id').value;
+            const subject = document.getElementById('msg-subject').value.trim();
+            const message = document.getElementById('msg-body').value.trim();
+            if (!subject || !message) { showToast('⚠️ Subject and message are required.', 'error'); return; }
+
+            const btn = document.getElementById('confirm-msg-btn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            try {
+                const res = await fetch(`${BASE_URL}/api/admin/message/${id}`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY }, body: JSON.stringify({ subject, message }) });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                closeModal('message-modal');
+                showToast('✅ ' + data.message, 'success');
+            } catch (err) {
+                showToast('❌ ' + err.message, 'error');
+            } finally { btn.disabled = false; btn.innerHTML = '<i data-lucide="send" style="width:14px;height:14px;"></i>Send Message'; lucide.createIcons(); }
+        };
+
+        // ─── MODAL HELPERS ────────────────────────────────────────
+        document.getElementById('send-broadcast-btn').onclick = async () => {
+            const audience = document.getElementById('broadcast-audience').value;
+            const title = document.getElementById('broadcast-title').value.trim();
+            const body = document.getElementById('broadcast-body').value.trim();
+            if (!title || !body) { showToast('⚠️ Broadcast title and message are required.', 'error'); return; }
+
+            const btn = document.getElementById('send-broadcast-btn');
+            btn.disabled = true;
+            btn.textContent = 'Sending...';
+            try {
+                const res = await fetch(`${BASE_URL}/api/admin/notifications/broadcast`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
+                    body: JSON.stringify({ audience, title, body })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error);
+                document.getElementById('broadcast-title').value = '';
+                document.getElementById('broadcast-body').value = '';
+                showToast(`✅ Broadcast sent to ${data.recipients || 0} accounts.`, 'success');
+            } catch (err) {
+                showToast('❌ ' + err.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = '<i data-lucide="megaphone" style="width:14px;height:14px;"></i>Send Broadcast';
+                lucide.createIcons();
+            }
+        };
+
+        function openModal(id) { document.getElementById(id).classList.add('show'); }
+        function closeModal(id) { document.getElementById(id).classList.remove('show'); }
+        document.querySelectorAll('.modal-bg').forEach(bg => {
+            bg.addEventListener('click', (e) => { if (e.target === bg) bg.classList.remove('show'); });
+        });
+
+        // ─── TOAST ───────────────────────────────────────────────
+        let toastTimeout;
+        function showToast(msg, type = '') {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.className = `toast show ${type}`;
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => t.classList.remove('show'), 3500);
+        }
+
+        // ─── AUTO REFRESH ────────────────────────────────────────
+        function resetRefreshTimer() {
+            clearInterval(countdownInterval);
+            refreshTimer = 30;
+            document.getElementById('refresh-count').textContent = refreshTimer;
+            countdownInterval = setInterval(() => {
+                refreshTimer--;
+                document.getElementById('refresh-count').textContent = refreshTimer;
+                if (refreshTimer <= 0) {
+                    loadUsers();
+                }
+            }, 1000);
+        }
+
+        // ─── INIT ─────────────────────────────────────────────────
+        lucide.createIcons();
+        loadUsers();
+    </script>
+</body>
+
+</html>

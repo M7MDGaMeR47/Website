@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abroadly | User Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0B0F19;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        ::selection { background-color: rgba(245, 201, 122, 0.3); }
+        input[type="checkbox"] { accent-color: #F5C97A; }
+
+        /* Ambient Glow Background */
+        .ambient-glow-top {
+            position: fixed;
+            top: -150px; right: -150px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(245,201,122,0.06) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+            animation: glow-pulse 6s ease-in-out infinite;
+        }
+        .ambient-glow-bottom {
+            position: fixed;
+            bottom: -150px; left: -100px;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+        @keyframes glow-pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* Glass Panel */
+        .glass-panel {
+            background: rgba(19, 26, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Sidebar */
+        .sidebar-item { transition: all 0.2s ease; border-right: 3px solid transparent; }
+        .sidebar-item:hover { background-color: rgba(255, 255, 255, 0.05); border-radius: 12px; }
+        .sidebar-item.active {
+            background-color: rgba(245, 201, 122, 0.12);
+            color: #F5C97A;
+            border-right: 3px solid #F5C97A;
+            border-radius: 12px;
+        }
+
+        .tab-active { color: #F5C97A; border-bottom: 2px solid #F5C97A; }
+
+        /* Card Hover */
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(245, 201, 122, 0.08);
+            border-color: rgba(245, 201, 122, 0.25) !important;
+        }
+
+        .mentor-card { transition: all 0.3s ease; }
+        .mentor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(245, 201, 122, 0.08);
+        }
+
+        /* Impact Cards Gradient */
+        .impact-card {
+            background: linear-gradient(135deg, #1A233A 0%, #131A2A 100%);
+            border: 1px solid rgba(245,201,122,0.1);
+            transition: all 0.3s ease;
+        }
+        .impact-card:hover {
+            border-color: rgba(245,201,122,0.3);
+            box-shadow: 0 8px 30px rgba(245,201,122,0.08);
+            transform: translateY(-2px);
+        }
+
+        /* Gold Gradient Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #F5C97A 0%, #e8b55a 100%);
+            color: #0B0F19;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 20px rgba(245,201,122,0.2);
+        }
+        .btn-gold:hover {
+            box-shadow: 0 6px 25px rgba(245,201,122,0.35);
+            transform: translateY(-1px);
+        }
+
+        .fade-in { animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #131A2A 25%, #1f2937 50%, #131A2A 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(19,26,42,0.5); }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(245,201,122,0.3); border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(245,201,122,0.5); }
+
+        button, .btn, .chip, .sidebar-item, .mentor-card, .card-hover {
+            transition: transform 0.1s ease, background-color 0.2s ease, box-shadow 0.2s ease,
+                        border-color 0.2s ease, color 0.2s ease;
+        }
+        button:active, .btn:active, .chip:active, .sidebar-item:active { transform: scale(0.96) !important; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 24px; left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 9999; pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* Notification badge pulse */
+        @keyframes badge-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245,201,122,0.5); }
+            50% { box-shadow: 0 0 0 6px rgba(245,201,122,0); }
+        }
+        .badge-pulse { animation: badge-pulse 2s infinite; }
+
+        /* Price control slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%; height: 4px;
+            background: linear-gradient(to right, #F5C97A, #e8b55a);
+            border-radius: 4px; outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px; height: 18px;
+            background: #F5C97A;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(245,201,122,0.5);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen antialiased selection:bg-[#F5C97A]/30" data-dashboard-role="student">
+
+    <!-- Ambient Background Glows -->
+    <div class="ambient-glow-top"></div>
+    <div class="ambient-glow-bottom"></div>
+
+    <div id="dashboard-view" class="hidden h-screen bg-[#0B0F19] w-full overflow-hidden text-white relative">
+        <!-- App Container -->
+        <div class="flex h-full w-full">
+
+            <!-- Left Sidebar -->
+            <aside class="w-64 glass-panel flex flex-col fixed h-full z-20">
+                <!-- Logo -->
+                <div class="p-6 flex items-center gap-3 cursor-pointer" onclick="logout()">
+                    <div class="w-10 h-10 bg-[#F5C97A]/10 rounded-xl flex items-center justify-center">
+                        <i data-lucide="globe" class="w-6 h-6 text-[#F5C97A]"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white">Abroadly</span>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="flex-1 px-4 space-y-1 overflow-y-auto custom-scroll">
+                    <button onclick="showPage('home')" id="nav-home"
+                        class="sidebar-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                        Home
+                    </button>
+                    <button onclick="showPage('explore')" id="nav-explore"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                        Explore
+                    </button>
+                    <button onclick="showPage('messages')" id="nav-messages"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="message-square" class="w-5 h-5"></i>
+                        Messages
+                        <span id="nav-msg-unread" class="ml-auto hidden bg-[#F5C97A] text-[#0B0F19] text-[10px] font-bold px-1.5 py-0.5 rounded min-w-[1.25rem] text-center">0</span>
+                    </button>
+                    <button onclick="showPage('bookings')" id="nav-bookings"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                        Bookings
+                    </button>
+                    <button onclick="showPage('calendar')" id="nav-calendar"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                        Calendar
+                    </button>
+                    <button onclick="toggleMoreMenu()"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 relative">
+                        <i data-lucide="more-horizontal" class="w-5 h-5"></i>
+                        More
+                    </button>
+
+                    <div id="more-menu"
+                        class="hidden ml-8 mt-2 space-y-1 bg-[#0B0F19] border border-white/5 rounded-lg p-2">
+                        <button onclick="showPage('earnings')"
+                            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-white/5 hover:text-white transition-colors">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                            Wallet
+                        </button>
+                        <div class="border-t border-white/10 my-1"></div>
+                        <button onclick="logout()"
+                            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            Log Out
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- User Profile -->
+                <div class="p-4 border-t border-white/5 relative">
+                    <div class="flex items-center gap-3 hover:bg-white/5 p-2 rounded-lg transition-colors group">
+                        <!-- Avatar Wrapper with Edit Overlay -->
+                        <div class="relative w-10 h-10 rounded-full cursor-pointer overflow-hidden border border-white/10 flex-shrink-0"
+                            onclick="document.getElementById('edit-avatar-input').click()" title="Edit Photo">
+                            <img id="sidebar-avatar"
+                                src="https://ui-avatars.com/api/?name=User&background=random&color=fff&size=150"
+                                class="w-full h-full object-cover" alt="Profile">
+                            <div
+                                class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                            </div>
+                        </div>
+                        <input type="file" id="edit-avatar-input" class="hidden"
+                            accept="image/png, image/jpeg, image/webp" onchange="handleEditAvatar(event)">
+
+                        <div class="flex-1 min-w-0">
+                            <p id="sidebar-name" class="text-sm font-semibold text-white truncate">Loading...</p>
+                            <p id="sidebar-role" class="text-xs text-[#F5C97A] font-medium capitalize">User</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 ml-64 overflow-y-auto custom-scroll">
+
+                <!-- Top Header -->
+                <header class="sticky top-0 z-10 bg-[#0B0F19]/80 backdrop-blur-md border-b border-white/5 px-8 py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4 flex-1">
+                            <div class="relative max-w-md w-full">
+                                <i data-lucide="search"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                                <input type="text" placeholder="Search mentors, users, or topics..."
+                                    class="w-full pl-10 pr-4 py-2.5 bg-[#131A2A] border border-white/10 rounded-full text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20 focus:border-[#F5C97A]/50 transition-all">
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <button onclick="showPage('messages'); loadChatContacts();"
+                                class="relative p-2 text-gray-400 hover:bg-white/10 hover:text-white rounded-full transition-colors cursor-pointer" title="Messages">
+                                <i data-lucide="message-square" class="w-6 h-6"></i>
+                                <span id="header-msg-unread" class="hidden absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-0.5 bg-[#F5C97A] text-[#0B0F19] text-[10px] font-bold rounded-full flex items-center justify-center">0</span>
+                            </button>
+                            <button onclick="showPage('explore'); fetchDashboardMentors();"
+                                class="flex items-center gap-2 px-4 py-2 bg-[#F5C97A] hover:bg-[#f3bc58] text-[#0B0F19] rounded-full text-sm font-bold transition-colors">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                Book Session
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Page Content Container -->
+                <div class="p-8 max-w-7xl mx-auto">
+
+                    <!-- HOME PAGE -->
+                    <div id="page-home" class="page-content fade-in max-w-3xl">
+                        <div class="mb-10">
+                            <h1 class="text-2xl font-bold text-white mb-2">Welcome back</h1>
+                            <p class="text-gray-400 text-sm">Pick a topic to see concise guidance, then book a verified mentor in Explore when you are ready.</p>
+                        </div>
+                        <div>
+                            <p class="text-sm font-medium text-gray-300 mb-4">Suggestions for you</p>
+                            <div class="space-y-2">
+                                <div class="rounded-2xl border border-white/10 bg-[#131A2A] overflow-hidden">
+                                    <button type="button" class="suggestion-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left text-sm font-medium text-white hover:bg-white/5" data-suggestion="german">
+                                        <span>Help with German university applications</span>
+                                        <i data-lucide="chevron-down" class="w-5 h-5 text-gray-500 suggestion-chev transition-transform"></i>
+                                    </button>
+                                    <div id="suggestion-german" class="hidden px-5 pb-4 text-sm text-gray-300 leading-relaxed border-t border-white/5 bg-[#0B0F19]/50">
+                                        <p>Typical requirements include a blocked account (Sperrkonto), health insurance, and language proof (e.g. TestDaF or IELTS) depending on the program language. A mentor can walk you through timelines and document checks.</p>
+                                    </div>
+                                </div>
+                                <div class="rounded-2xl border border-white/10 bg-[#131A2A] overflow-hidden">
+                                    <button type="button" class="suggestion-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left text-sm font-medium text-white hover:bg-white/5" data-suggestion="france">
+                                        <span>Campus France procedure guidance</span>
+                                        <i data-lucide="chevron-down" class="w-5 h-5 text-gray-500 suggestion-chev transition-transform"></i>
+                                    </button>
+                                    <div id="suggestion-france" class="hidden px-5 pb-4 text-sm text-gray-300 leading-relaxed border-t border-white/5 bg-[#0B0F19]/50">
+                                        <p>Create an Études en France account, select programs (up to the allowed limit), submit documents, and prepare for the Campus France interview. Timelines vary; a mentor can help you stay on track.</p>
+                                    </div>
+                                </div>
+                                <div class="rounded-2xl border border-white/10 bg-[#131A2A] overflow-hidden">
+                                    <button type="button" class="suggestion-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left text-sm font-medium text-white hover:bg-white/5" data-suggestion="blocked">
+                                        <span>Blocked account (Sperrkonto) setup</span>
+                                        <i data-lucide="chevron-down" class="w-5 h-5 text-gray-500 suggestion-chev transition-transform"></i>
+                                    </button>
+                                    <div id="suggestion-blocked" class="hidden px-5 pb-4 text-sm text-gray-300 leading-relaxed border-t border-white/5 bg-[#0B0F19]/50">
+                                        <p>You will need to open a German blocked account and deposit the required annual amount. Use only recognized providers; your mentor can explain how this fits with your admission timeline.</p>
+                                    </div>
+                                </div>
+                                <div class="rounded-2xl border border-white/10 bg-[#131A2A] overflow-hidden">
+                                    <button type="button" class="suggestion-toggle w-full flex items-center justify-between gap-3 px-5 py-4 text-left text-sm font-medium text-white hover:bg-white/5" data-suggestion="visa">
+                                        <span>Visa interview preparation</span>
+                                        <i data-lucide="chevron-down" class="w-5 h-5 text-gray-500 suggestion-chev transition-transform"></i>
+                                    </button>
+                                    <div id="suggestion-visa" class="hidden px-5 pb-4 text-sm text-gray-300 leading-relaxed border-t border-white/5 bg-[#0B0F19]/50">
+                                        <p>Prepare clear financial proof, tie your program to your career goals, and be consistent with your application story. Mock questions with a mentor can reduce stress on the day.</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EXPLORE PAGE -->
+                    <div id="page-explore" class="page-content hidden fade-in">
+                        <div class="flex items-center gap-6 mb-6 border-b border-white/10">
+                            <button type="button" id="explore-tab-mentors" onclick="switchExploreTab('mentors')"
+                                class="pb-3 text-lg font-semibold tab-active">Mentors</button>
+                            <button type="button" id="explore-tab-groups" onclick="switchExploreTab('groups')"
+                                class="pb-3 text-lg font-semibold text-gray-500 hover:text-white transition-colors">Group
+                                Sessions</button>
+                        </div>
+
+                        <div id="explore-mentors-panel">
+                        <div class="flex flex-wrap items-center gap-4 mb-6">
+                            <!-- Country Filter -->
+                            <div class="relative min-w-[150px]">
+                                <select id="filter-country" onchange="fetchDashboardMentors()"
+                                    class="w-full appearance-none px-4 py-2.5 bg-[#131A2A] text-white border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20 cursor-pointer">
+                                    <option value="">All Countries</option>
+                                    <option value="UK">UK</option>
+                                    <option value="USA">USA</option>
+                                    <option value="Canada">Canada</option>
+                                    <option value="France">France</option>
+                                    <option value="Germany">Germany</option>
+                                </select>
+                                <i data-lucide="chevron-down"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"></i>
+                            </div>
+
+                            <!-- Specialty Filter -->
+                            <div class="relative min-w-[180px]">
+                                <select id="filter-specialty" onchange="fetchDashboardMentors()"
+                                    class="w-full appearance-none px-4 py-2.5 bg-[#131A2A] text-white border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20 cursor-pointer">
+                                    <option value="">All Specialties</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Engineering">Engineering</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Medicine">Medicine</option>
+                                </select>
+                                <i data-lucide="chevron-down"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"></i>
+                            </div>
+
+                            <!-- Language Filter -->
+                            <div class="relative min-w-[150px]">
+                                <select id="filter-language" onchange="fetchDashboardMentors()"
+                                    class="w-full appearance-none px-4 py-2.5 bg-[#131A2A] text-white border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20 cursor-pointer">
+                                    <option value="">All Languages</option>
+                                    <option value="English">English</option>
+                                    <option value="French">French</option>
+                                    <option value="Arabic">Arabic</option>
+                                    <option value="German">German</option>
+                                </select>
+                                <i data-lucide="chevron-down"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"></i>
+                            </div>
+
+                            <!-- Search -->
+                            <div class="relative flex-1 max-w-sm ml-auto">
+                                <i data-lucide="search"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                                <input type="text" id="search-mentor-name" placeholder="Search by name..."
+                                    onkeyup="filterMentorsByName()"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-[#131A2A] text-white placeholder-gray-500 border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20">
+                            </div>
+                        </div>
+
+                        <div id="dashboard-mentors-grid"
+                            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            <div class="col-span-full text-center py-10 text-gray-400" id="dash-mentors-loading">
+                                <div class="animate-spin inline-block w-8 h-8 border-[3px] border-current border-t-transparent text-[#F5C97A] rounded-full"
+                                    role="status" aria-label="loading"></div>
+                                <p class="mt-4">Fetching mentors...</p>
+                            </div>
+                        </div>
+                        </div>
+                        <div id="explore-groups-panel" class="hidden">
+                            <div id="group-sessions-list" class="space-y-3 min-h-[120px]">
+                                <p class="text-gray-500 text-sm">Loading group sessions…</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MESSAGES PAGE -->
+                    <div id="page-messages" class="page-content hidden fade-in h-[calc(100vh-140px)]">
+                        <div class="flex h-full bg-[#131A2A] rounded-2xl border border-white/10 overflow-hidden shadow-xl">
+                            <!-- Left: Contact List -->
+                            <div class="w-80 border-r border-white/10 flex flex-col bg-[#0B0F19]/80">
+                                <div class="p-4 border-b border-white/10">
+                                    <h2 class="font-bold text-lg text-white mb-4">Messages</h2>
+                                    <div class="relative">
+                                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"></i>
+                                        <input type="text" placeholder="Search messages..." class="w-full pl-9 pr-4 py-2 bg-white/5 text-white placeholder-gray-500 border border-white/5 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all">
+                                    </div>
+                                </div>
+                                <div id="chat-contacts-list" class="flex-1 overflow-y-auto custom-scroll">
+                                    <div class="p-4 text-center text-sm text-gray-500">Loading conversations...</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Right: Chat Area -->
+                            <div class="flex-1 flex flex-col bg-[#0B0F19]/50">
+                                <!-- Chat Header -->
+                                <div id="chat-header" class="p-4 border-b border-white/10 flex items-center justify-between glass-panel hidden">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full overflow-hidden border border-white/10">
+                                            <img id="active-chat-avatar" src="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h3 id="active-chat-name" class="font-bold text-white text-sm">Select a contact</h3>
+                                            <p id="active-chat-status" class="text-xs text-green-400"></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button onclick="requestCallPayment('audio')" id="btn-phone-call" class="p-2 text-gray-400 hover:text-[#F5C97A] hover:bg-white/10 rounded-lg transition-colors relative" title="Audio Call">
+                                            <i data-lucide="phone" class="w-5 h-5"></i>
+                                        </button>
+                                        <button onclick="requestCallPayment('video')" id="btn-video-call" class="p-2 text-gray-400 hover:text-[#F5C97A] hover:bg-white/10 rounded-lg transition-colors relative" title="Video Call">
+                                            <i data-lucide="video" class="w-5 h-5"></i>
+                                        </button>
+                                        <button class="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"><i data-lucide="more-vertical" class="w-5 h-5"></i></button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Messages -->
+                                <div id="chat-messages-container" class="flex-1 overflow-y-auto custom-scroll p-6 space-y-6">
+                                    <div class="text-center text-gray-500 mt-20">Select a contact to view your messages!</div>
+                                </div>
+                                
+                                <!-- Input Area -->
+                                <div class="p-4 border-t border-white/10 bg-[#131A2A]">
+                                    <form onsubmit="event.preventDefault(); sendChatMessage()" class="flex items-center gap-3">
+                                        <input type="text" id="chat-input-field" placeholder="Type your message..." class="flex-1 bg-[#0B0F19] border border-white/10 text-white rounded-xl px-4 py-3 placeholder-gray-500 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all">
+                                        <button type="submit" class="w-12 h-12 bg-[#F5C97A] hover:bg-[#f3bc58] text-[#0B0F19] rounded-xl flex items-center justify-center transition-colors shadow">
+                                            <i data-lucide="send" class="w-5 h-5"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOOKINGS PAGE -->
+                    <div id="page-bookings" class="page-content hidden fade-in">
+                        <h1 class="text-2xl font-bold text-white mb-2">Bookings</h1>
+                        <p class="text-gray-400 mb-6">Times shown in your browser local timezone. <button type="button"
+                                class="text-[#F5C97A] hover:underline" onclick="(function(){ const z = Intl.DateTimeFormat().resolvedOptions().timeZone; showToast('Timezone: '+z, 'clock'); })();">View timezone</button></p>
+
+                        <!-- Tabs -->
+                        <div class="flex items-center gap-6 border-b border-white/10 mb-6">
+                            <button onclick="switchBookingTab('upcoming')" id="booking-tab-upcoming"
+                                class="pb-3 text-sm font-medium tab-active">Upcoming</button>
+                            <button onclick="switchBookingTab('pending')" id="booking-tab-pending"
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors">Pending</button>
+                            <button onclick="switchBookingTab('waitlist')" id="booking-tab-waitlist"
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors">Waitlist</button>
+                            <button onclick="switchBookingTab('history')" id="booking-tab-history"
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors">History</button>
+                        </div>
+
+                        <!-- Empty States -->
+                        <div id="booking-content-upcoming" class="booking-content text-center py-16">
+                            <p class="text-gray-500">You have no upcoming bookings - spread the word on your openings.
+                            </p>
+                        </div>
+                        <div id="booking-content-pending" class="booking-content hidden text-center py-16">
+                            <p class="text-gray-500">You have no pending bookings - spread the word on your openings.
+                            </p>
+                        </div>
+                        <div id="booking-content-waitlist" class="booking-content hidden text-center py-16">
+                            <p class="text-gray-500">You have no waitlist requests - spread the word on your openings.
+                            </p>
+                        </div>
+                        <div id="booking-content-history" class="booking-content hidden text-center py-16">
+                            <p class="text-gray-500">You have no history bookings - spread the word on your openings.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="page-calendar" class="page-content hidden fade-in max-w-3xl">
+                        <h1 class="text-2xl font-bold text-white mb-2">Your schedule</h1>
+                        <p class="text-gray-400 text-sm mb-6">1:1 sessions and group sessions you are part of, loaded from the database.</p>
+                        <div id="calendar-events-list" class="space-y-3">
+                            <p class="text-gray-500 text-sm">Loading…</p>
+                        </div>
+                    </div>
+
+                    <!-- EARNINGS PAGE -->
+                    <div id="page-earnings" class="page-content hidden fade-in">
+                        <div class="flex items-center justify-between mb-6">
+                            <div>
+                                <h1 class="text-2xl font-bold text-white">Wallet & Earnings</h1>
+                                <p class="text-gray-400 text-sm mt-1">Your real-time balance from the database</p>
+                            </div>
+                            <div class="flex gap-3">
+                                <button onclick="document.getElementById('topup-modal').classList.remove('hidden')" class="flex items-center gap-2 px-4 py-2 btn-gold rounded-xl text-sm font-bold">
+                                    <i data-lucide="plus" class="w-4 h-4"></i> Add Funds
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Wallet Balance Card -->
+                        <div class="bg-gradient-to-br from-[#1A233A] to-[#131A2A] border border-[#F5C97A]/30 rounded-2xl p-6 mb-6 shadow-[0_0_30px_rgba(245,201,122,0.08)]">
+                            <p class="text-sm text-gray-400 mb-2 flex items-center gap-2"><i data-lucide="wallet" class="w-4 h-4 text-[#F5C97A]"></i> Current Balance</p>
+                            <div id="wallet-balance-display" class="text-4xl font-bold text-white mb-4">-- DZD</div>
+                            <div class="flex gap-3">
+                                <button onclick="document.getElementById('topup-modal').classList.remove('hidden')" class="flex items-center gap-2 px-5 py-2.5 bg-[#F5C97A] text-[#0B0F19] rounded-xl text-sm font-bold hover:bg-[#e8b55a] transition-all shadow">
+                                    <i data-lucide="arrow-down-left" class="w-4 h-4"></i> Top Up
+                                </button>
+                                <button class="flex items-center gap-2 px-5 py-2.5 bg-white/10 border border-white/10 text-white rounded-xl text-sm font-bold hover:bg-white/20 transition-all">
+                                    <i data-lucide="arrow-up-right" class="w-4 h-4"></i> Withdraw
+                                </button>
+                            </div>
+                        </div>
+                        <!-- Transaction History -->
+                        <div class="bg-[#131A2A] border border-white/10 rounded-2xl p-6">
+                            <div class="flex items-center justify-between mb-4">
+                                <h3 class="font-bold text-white">Transaction History</h3>
+                                <button onclick="downloadPaymentsCsv()" class="text-sm text-gray-400 hover:underline">Download CSV</button>
+                            </div>
+                            <div id="wallet-transactions-list" class="space-y-3">
+                                <p class="text-sm text-gray-500">No transactions yet.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div><!-- end page content wrapper -->
+            </main>
+        </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast-container" class="toast hidden">
+        <div class="flex items-center gap-3 px-5 py-3.5 bg-[#131A2A] border border-white/10 rounded-2xl shadow-2xl backdrop-blur-xl">
+            <i id="toast-icon" data-lucide="check-circle" class="w-5 h-5 text-[#F5C97A]"></i>
+            <span id="toast-message" class="text-sm font-medium text-white"></span>
+        </div>
+    </div>
+
+    <!-- Login Check & Init Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            document.getElementById('dashboard-view').classList.remove('hidden');
+
+            const userStr = localStorage.getItem('abroadly_user');
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                document.getElementById('sidebar-name').innerText = user.name || 'Unknown';
+                let roleText = user.role || 'user';
+                if (roleText.toLowerCase() === 'student') roleText = 'User';
+                if (roleText.toLowerCase() === 'mentor') roleText = 'Verified Mentor';
+                document.getElementById('sidebar-role').innerText = roleText;
+                const avatarEl = document.getElementById('sidebar-avatar');
+                if (user.avatar) avatarEl.src = user.avatar;
+                else if (user.name) avatarEl.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=random&color=fff&size=150`;
+            }
+
+            const msgModal = document.getElementById('new-message-modal');
+            if (msgModal) {
+                msgModal.addEventListener('click', function (e) {
+                    if (e.target === this) closeNewMessage();
+                });
+            }
+
+            initSuggestionToggles();
+            syncUserProfile();
+            loadChatContacts();
+            refreshMessageUnread();
+            if (typeof loadUserWallet === 'function') loadUserWallet();
+
+            setInterval(() => {
+                syncUserProfile();
+                loadChatContacts();
+                refreshMessageUnread();
+            }, 30000);
+        });
+
+        function initSuggestionToggles() {
+            document.querySelectorAll('.suggestion-toggle').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const id = 'suggestion-' + btn.getAttribute('data-suggestion');
+                    const panel = document.getElementById(id);
+                    const chev = btn.querySelector('.suggestion-chev');
+                    if (!panel) return;
+                    const open = !panel.classList.contains('hidden');
+                    document.querySelectorAll('[id^="suggestion-"]:not([id*="toggle"])').forEach((p) => p.classList.add('hidden'));
+                    document.querySelectorAll('.suggestion-chev').forEach((c) => c.classList.remove('rotate-180'));
+                    if (open) {
+                        panel.classList.add('hidden');
+                    } else {
+                        panel.classList.remove('hidden');
+                        if (chev) chev.classList.add('rotate-180');
+                    }
+                    if (window.lucide) lucide.createIcons();
+                });
+            });
+        }
+
+        async function syncUserProfile() {
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/user/profile', { headers: { 'Authorization': 'Bearer ' + token } });
+                if (!res.ok) return;
+                const user = await res.json();
+                const stored = JSON.parse(localStorage.getItem('abroadly_user') || '{}');
+                Object.assign(stored, user);
+                localStorage.setItem('abroadly_user', JSON.stringify(stored));
+                if (window.currentUser) window.currentUser = stored;
+            } catch (e) { /* silent */ }
+        }
+
+        async function refreshMessageUnread() {
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/messages/unread-count', { headers: { 'Authorization': 'Bearer ' + token } });
+                if (!res.ok) return;
+                const { unread } = await res.json();
+                const n = parseInt(unread, 10) || 0;
+                const a = document.getElementById('nav-msg-unread');
+                const b = document.getElementById('header-msg-unread');
+                if (a) {
+                    if (n > 0) { a.textContent = n > 9 ? '9+' : String(n); a.classList.remove('hidden'); }
+                    else a.classList.add('hidden');
+                }
+                if (b) {
+                    if (n > 0) { b.textContent = n > 9 ? '9+' : String(n); b.classList.remove('hidden'); }
+                    else b.classList.add('hidden');
+                }
+            } catch (e) { /* silent */ }
+        }
+
+        function logout() {
+            localStorage.removeItem('abroadly_token');
+            localStorage.removeItem('abroadly_user');
+            window.location.href = 'login.html';
+        }
+
+        async function handleEditAvatar(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                alert("Please select an image smaller than 2MB.");
+                return;
+            }
+
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) return;
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                const base64Avatar = e.target.result;
+
+                // Optimistic UI update
+                document.getElementById('sidebar-avatar').src = base64Avatar;
+
+                try {
+                    const response = await fetch('/api/user/avatar', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ avatar: base64Avatar })
+                    });
+
+                    const data = await response.json();
+                    if (response.ok) {
+                        // Update local storage
+                        const userStr = localStorage.getItem('abroadly_user');
+                        if (userStr) {
+                            const user = JSON.parse(userStr);
+                            user.avatar = data.avatar;
+                            localStorage.setItem('abroadly_user', JSON.stringify(user));
+                        }
+                    } else {
+                        alert("Failed to update avatar: " + (data.error || "Unknown error"));
+                        // Revert on error
+                        const userStr = localStorage.getItem('abroadly_user');
+                        if (userStr) {
+                            const user = JSON.parse(userStr);
+                            if (user.avatar) document.getElementById('sidebar-avatar').src = user.avatar;
+                        }
+                    }
+                } catch (err) {
+                    console.error("Error updating avatar:", err);
+                    alert("Service offline or network error.");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+    </script>
+
+
+
+    <!-- Floating Chat Button -->
+    <button onclick="showPage('messages'); if(typeof loadChatContacts==='function') loadChatContacts();"
+        class="fixed bottom-6 right-6 w-14 h-14 btn-gold rounded-full shadow-[0_0_25px_rgba(245,201,122,0.35)] flex items-center justify-center hover:scale-110 z-40">
+        <i data-lucide="message-circle" class="w-6 h-6 fill-current"></i>
+    </button>
+
+    <!-- Socket.io Client -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --- DASHBOARD NAVIGATION LOGIC ---
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+
+            // Show selected page
+            const targetPage = document.getElementById(`page-${pageName}`);
+            if (targetPage) targetPage.classList.remove('hidden');
+
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            const navItem = document.getElementById(`nav-${pageName}`);
+            if (navItem) navItem.classList.add('active');
+
+            // Close more menu if open
+            const moreMenu = document.getElementById('more-menu');
+            if (moreMenu) moreMenu.classList.add('hidden');
+
+            // Re-initialize icons for new content
+            setTimeout(() => lucide.createIcons(), 10);
+
+            // Auto-load data for specific pages
+            if (pageName === 'earnings') {
+                loadUserWallet();
+            }
+            if (pageName === 'explore') {
+                if (typeof fetchDashboardMentors === 'function' && allDashboardMentors.length === 0) {
+                    fetchDashboardMentors();
+                }
+            }
+            if (pageName === 'calendar' && typeof loadUserCalendar === 'function') {
+                loadUserCalendar();
+            }
+        }
+
+        function switchExploreTab(tab) {
+            const m = document.getElementById('explore-mentors-panel');
+            const g = document.getElementById('explore-groups-panel');
+            const bM = document.getElementById('explore-tab-mentors');
+            const bG = document.getElementById('explore-tab-groups');
+            if (tab === 'groups') {
+                m.classList.add('hidden');
+                g.classList.remove('hidden');
+                bG.classList.add('tab-active');
+                bG.classList.remove('text-gray-500');
+                bM.classList.remove('tab-active');
+                bM.classList.add('text-gray-500');
+                if (typeof loadGroupSessionsUser === 'function') loadGroupSessionsUser();
+            } else {
+                g.classList.add('hidden');
+                m.classList.remove('hidden');
+                bM.classList.add('tab-active');
+                bM.classList.remove('text-gray-500');
+                bG.classList.remove('tab-active');
+                bG.classList.add('text-gray-500');
+            }
+        }
+
+        async function loadGroupSessionsUser() {
+            const el = document.getElementById('group-sessions-list');
+            if (!el) return;
+            el.innerHTML = '<p class="text-gray-500 text-sm">Loading…</p>';
+            try {
+                const res = await fetch('/api/group-sessions');
+                if (!res.ok) throw new Error();
+                const list = await res.json();
+                if (!list.length) {
+                    el.innerHTML = '<p class="text-gray-500 text-sm">No open group sessions yet. Mentors can create sessions from the mentor dashboard.</p>';
+                    return;
+                }
+                el.innerHTML = list.map(s => {
+                    const m = s.mentor || {};
+                    const when = s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : '—';
+                    const taken = (s.participants && s.participants.length) || 0;
+                    const full = s.status === 'full' || taken >= s.maxSpots;
+                    return `<div class="bg-[#131A2A] border border-white/10 rounded-2xl p-5 flex flex-col md:flex-row md:items-center gap-4">
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-white">${escapeHtml(s.title)}</div>
+                            <div class="text-sm text-gray-400">Host: ${escapeHtml(m.name || 'Mentor')} · ${when}</div>
+                            <div class="text-xs text-gray-500 mt-1">${taken} / ${s.maxSpots} seats · ${escapeHtml(s.goalType || '')}</div>
+                        </div>
+                        <button type="button" ${full ? 'disabled class="px-4 py-2 rounded-xl text-sm font-bold bg-white/5 text-gray-500 border border-white/10 cursor-not-allowed"' : `class="px-4 py-2 rounded-xl text-sm font-bold btn-gold shrink-0" onclick="joinGroupSession('${s._id}')"`}
+                        >${full ? 'Full' : 'Join'}</button>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                el.innerHTML = '<p class="text-red-400 text-sm">Could not load group sessions.</p>';
+            }
+        }
+
+        function escapeHtml(s) {
+            if (!s) return '';
+            return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+        async function joinGroupSession(sid) {
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/group-sessions/' + sid + '/join', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token }
+                });
+                const data = await res.json();
+                if (res.ok) {
+                    showToast('You are registered for this group session.', 'check-circle');
+                    loadGroupSessionsUser();
+                } else showToast(data.error || 'Could not join.', 'alert-circle');
+            } catch (e) {
+                showToast('Network error', 'alert-circle');
+            }
+        }
+
+        async function loadUserCalendar() {
+            const el = document.getElementById('calendar-events-list');
+            if (!el) return;
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) return;
+            el.innerHTML = '<p class="text-gray-500 text-sm">Loading…</p>';
+            try {
+                const res = await fetch('/api/calendar/me', { headers: { 'Authorization': 'Bearer ' + token } });
+                const data = await res.json();
+                if (!res.ok) throw new Error();
+                const evs = data.events || [];
+                if (!evs.length) {
+                    el.innerHTML = '<p class="text-gray-500 text-sm">No upcoming items. Book a session or join a group event.</p>';
+                    return;
+                }
+                el.innerHTML = evs.map((e) => {
+                    const when = e.scheduledAt ? new Date(e.scheduledAt).toLocaleString() : '—';
+                    const label = e.sessionType === 'group' ? 'Group' : '1:1';
+                    return `<div class="bg-[#131A2A] border border-white/10 rounded-2xl p-4">
+                        <div class="text-xs text-[#F5C97A] font-bold mb-1">${label}</div>
+                        <div class="font-semibold text-white">${escapeHtml(e.title || '')}</div>
+                        <div class="text-sm text-gray-400">${when} · ${escapeHtml(e.counterpartName || 'Abroadly')}</div>
+                    </div>`;
+                }).join('');
+            } catch (e) {
+                el.innerHTML = '<p class="text-red-400 text-sm">Failed to load calendar.</p>';
+            }
+        }
+
+        function toggleMoreMenu() {
+            const menu = document.getElementById('more-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+
+        
+        // --- TOAST NOTIFICATIONS ---
+        let toastTimeout;
+        function showToast(message, iconName = 'info') {
+            const toast = document.getElementById('toast-container');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            // Set message and icon
+            toastMsg.innerText = message;
+
+            // Update lucide icon safely
+            if (window.lucide) {
+                const iconHtml = `<i data-lucide="${iconName}" class="w-5 h-5 text-[#F5C97A]"></i>`;
+                const parent = toastIcon.parentElement;
+                toastIcon.outerHTML = iconHtml;
+                // Re-find the new element
+                const newIcon = parent.querySelector('i[data-lucide]');
+                if (newIcon) {
+                    newIcon.id = 'toast-icon';
+                    lucide.createIcons({ root: parent });
+                }
+            }
+
+            // Show Toast
+            toast.classList.remove('hidden');
+            // small delay to allow display:block before opacity transition
+            setTimeout(() => { toast.classList.add('show'); }, 10);
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+
+        // --- DASHBOARD MENTORS LOGIC ---
+        let allDashboardMentors = [];
+
+        async function fetchDashboardMentors() {
+            const container = document.getElementById('dashboard-mentors-grid');
+            if (!container) return;
+
+            const country = document.getElementById('filter-country')?.value || '';
+            const specialty = document.getElementById('filter-specialty')?.value || '';
+            const language = document.getElementById('filter-language')?.value || '';
+
+            // Construct query URL
+            const url = new URL('/api/mentors', window.location.origin);
+            if (country) url.searchParams.append('country', country);
+            if (specialty) url.searchParams.append('specialty', specialty);
+            if (language) url.searchParams.append('language', language);
+
+            try {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-10 text-gray-400">
+                        <div class="animate-spin inline-block w-8 h-8 border-[3px] border-current border-t-transparent text-[#F5C97A] rounded-full" role="status" aria-label="loading"></div>
+                        <p class="mt-4">Fetching mentors...</p>
+                    </div>`;
+
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Failed to fetch');
+                const mentors = await res.json();
+
+                allDashboardMentors = mentors; // cache for local name filtering
+                renderMentors(mentors);
+            } catch (err) {
+                console.error("Failed to load mentors:", err);
+                container.innerHTML = '<div class="col-span-full text-center text-red-500 py-10">Failed to load mentors. Please try again later.</div>';
+            }
+        }
+
+        function filterMentorsByName() {
+            const searchTerm = document.getElementById('search-mentor-name')?.value.trim().toLowerCase();
+            if (!searchTerm) {
+                renderMentors(allDashboardMentors);
+                return;
+            }
+
+            const filtered = allDashboardMentors.filter(m =>
+                (m.name || '').toLowerCase().includes(searchTerm) ||
+                (m.specialty || '').toLowerCase().includes(searchTerm)
+            );
+            renderMentors(filtered);
+        }
+
+        function renderMentors(mentors) {
+            const container = document.getElementById('dashboard-mentors-grid');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (mentors.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center text-gray-400 py-10 bg-[#131A2A] rounded-2xl border border-white/5">No mentors found matching your filters. <button onclick="clearFilters()" class="text-[#F5C97A] ml-2 hover:underline">Clear Filters</button></div>';
+                return;
+            }
+
+            mentors.forEach(mentor => {
+                const card = document.createElement('div');
+                card.className = 'bg-[#131A2A] border border-white/5 rounded-2xl flex flex-col items-center transition-transform hover:-translate-y-1 hover:border-[#F5C97A]/40 shadow-lg group overflow-hidden relative fade-in';
+
+                let avatarSrc = mentor.avatar;
+                if (!avatarSrc) {
+                    const init = mentor.name ? decodeURIComponent(mentor.name).charAt(0).toUpperCase() : 'U';
+                    avatarSrc = `https://ui-avatars.com/api/?name=${init}&background=random&color=fff&size=150`;
+                }
+
+                const mDzd = Math.round(Number(mentor.hourlyRate) || 0).toLocaleString('fr-DZ');
+                const inst = (mentor.institution || '').replace(/</g, '');
+                const safeName = (mentor.name || '').replace(/'/g, "\\'");
+                const mid = mentor._id;
+
+                card.innerHTML = `
+                        <div class="relative w-full h-32 bg-gradient-to-r from-[#1A233A] to-[#0B0F19] rounded-t-xl overflow-hidden mb-12">
+                            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 16px 16px;"></div>
+                            <div class="absolute top-3 right-3 flex flex-col gap-2 items-end">
+                                ${mentor.isDocumentVerified ? `
+                                <div class="bg-green-500/20 backdrop-blur-md border border-green-500/30 text-green-400 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-lg border">
+                                    <i data-lucide="shield-check" class="w-3 h-3"></i> Verified
+                                </div>` : ''}
+                            </div>
+                        </div>
+                        <div class="absolute mt-10 w-20 h-20 rounded-full border-4 border-[#131A2A] overflow-hidden shadow-xl z-10 group-hover:border-[#F5C97A] transition-colors">
+                            <img src="${avatarSrc}" alt="" class="w-full h-full object-cover bg-white">
+                        </div>
+                        <div class="px-5 pb-5 pt-2 w-full flex-1 flex flex-col">
+                            <div class="text-center mb-3">
+                                <h4 class="text-lg font-bold text-white mb-1 truncate w-full">${mentor.name || 'Mentor'}</h4>
+                                <p class="text-xs text-[#F5C97A] font-medium truncate">${mentor.specialty || 'Mentor'}</p>
+                            </div>
+                            <p class="text-[11px] text-gray-400 text-center mb-3 min-h-[2.5rem] line-clamp-2">${inst || ' '}</p>
+                            <div class="flex items-center justify-between py-2.5 border-y border-white/5 mb-3 text-sm">
+                                <div>
+                                    <div class="text-[10px] text-gray-500 uppercase font-semibold">Country</div>
+                                    <div class="text-white font-medium">${mentor.country || '—'}</div>
+                                </div>
+                                <div class="text-right">
+                                    <div class="text-[10px] text-gray-500 uppercase font-semibold">Session (DZD)</div>
+                                    <div class="text-[#F5C97A] font-bold">${mDzd}</div>
+                                </div>
+                            </div>
+                            <div class="mb-3 flex flex-wrap justify-center gap-1">
+                                ${(mentor.languages && mentor.languages.length > 0 ? mentor.languages : ['—']).map(l =>
+                    `<span class="text-[10px] bg-[#0B0F19] text-gray-300 px-2 py-0.5 rounded-sm border border-white/5">${l}</span>`
+                ).join('')}
+                            </div>
+                            <div class="mt-auto mb-2 text-center">
+                                ${mentor.freeIntroSession !== false ? `
+                                    <span class="inline-flex items-center gap-1 text-[11px] text-green-400 bg-green-500/10 px-2.5 py-1 rounded-md border border-green-500/20 font-medium">
+                                        <i data-lucide="gift" class="w-3 h-3"></i> 1st session free
+                                    </span>
+                                ` : '<div class="h-[26px]"></div>'}
+                            </div>
+                            <button type="button" onclick="bookMentorSession('${mid}','${safeName}')" class="w-full py-2.5 bg-[#F5C97A] hover:bg-[#f3bc58] text-[#0B0F19] text-sm font-bold rounded-xl transition-all flex items-center justify-center gap-2">
+                                Book session
+                            </button>
+                        </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Re-bind icons
+            if (window.lucide) {
+                setTimeout(() => lucide.createIcons(), 10);
+            }
+        }
+
+        function clearFilters() {
+            if (document.getElementById('filter-country')) document.getElementById('filter-country').value = '';
+            if (document.getElementById('filter-specialty')) document.getElementById('filter-specialty').value = '';
+            if (document.getElementById('filter-language')) document.getElementById('filter-language').value = '';
+            if (document.getElementById('search-mentor-name')) document.getElementById('search-mentor-name').value = '';
+            fetchDashboardMentors();
+        }
+
+        // Fetch initially when explore tab is clicked
+        const exploreBtn = document.getElementById('nav-explore');
+        if (exploreBtn) {
+            exploreBtn.addEventListener('click', () => {
+                if (allDashboardMentors.length === 0) {
+                    fetchDashboardMentors();
+                }
+            });
+        }
+
+        // ==========================================
+        // REAL-TIME API SYNC
+        // ==========================================
+        
+        let token = localStorage.getItem('abroadly_token');
+        let currentUser = JSON.parse(localStorage.getItem('abroadly_user') || '{}');
+        window.currentUser = currentUser;
+        let currentChatUserId = null;
+
+        async function loadChatContacts() {
+            if (!token) return;
+            const container = document.getElementById('chat-contacts-list');
+            try {
+                const res = await fetch('/api/messages/conversations', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const contacts = await res.json();
+                
+                if (contacts.length === 0) {
+                    container.innerHTML = '<div class="p-4 text-center text-sm text-gray-500">No active conversations.</div>';
+                    return;
+                }
+
+                container.innerHTML = contacts.map(c => `
+                    <div onclick="startChat('${c._id}', '${c.name}', '${c.avatar}', ${c.isOnline ? 'true' : 'false'})" class="p-4 border-b border-white/5 hover:bg-white/5 cursor-pointer flex items-center gap-3 relative transition-colors ${currentChatUserId === c._id ? 'bg-white/5' : ''}">
+                        ${currentChatUserId === c._id ? '<div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500"></div>' : ''}
+                        <div class="relative w-12 h-12 rounded-full overflow-hidden border border-white/10 flex-shrink-0">
+                            <img src="${c.avatar}" class="w-full h-full object-cover">
+                            ${c.isOnline ? '<div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#131A2A]"></div>' : ''}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-baseline mb-1">
+                                <h4 class="font-semibold text-white truncate text-sm">${c.name}</h4>
+                            </div>
+                            <p class="text-xs text-indigo-400 font-medium truncate">${c.role}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch(e) {
+                console.error("Failed to load contacts", e);
+            }
+        }
+
+        function startChat(userId, userName, userAvatar, isOnline = false) {
+            currentChatUserId = userId;
+            showPage('messages');
+            loadChatContacts(); // refresh active state
+            
+            document.getElementById('chat-header').classList.remove('hidden');
+            document.getElementById('active-chat-name').innerText = userName;
+            document.getElementById('active-chat-avatar').src = userAvatar;
+            document.getElementById('active-chat-status').innerText = isOnline ? 'Online' : 'Offline';
+
+            // Load initial messages (new messages come through socket events)
+            loadChatMessages();
+        }
+
+        async function loadChatMessages() {
+            if (!currentChatUserId || !token) return;
+            const container = document.getElementById('chat-messages-container');
+            
+            try {
+                const res = await fetch(`/api/messages/${currentChatUserId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const messages = await res.json();
+                
+                if (messages.length === 0) {
+                    container.innerHTML = '<div class="text-center text-gray-500 mt-10">Waiting for a message...</div>';
+                    return;
+                }
+
+                container.innerHTML = messages.map(msg => {
+                    const isMe = msg.sender === currentUser._id;
+                    const date = new Date(msg.timestamp);
+                    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                    if (isMe) {
+                        return `
+                            <div class="flex justify-end fade-in">
+                                <div class="max-w-[70%]">
+                                    <div class="bg-indigo-600 text-white p-3 rounded-2xl rounded-tr-none shadow-md text-sm">
+                                        ${msg.content}
+                                    </div>
+                                    <p class="text-[10px] text-gray-500 mt-1 text-right">${timeStr} ${msg.isRead ? '<i data-lucide="check-check" class="w-3 h-3 inline text-blue-400"></i>' : '<i data-lucide="check" class="w-3 h-3 inline"></i>'}</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="flex justify-start fade-in">
+                                <div class="flex items-end gap-2 max-w-[70%]">
+                                    <div>
+                                        <div class="bg-[#1A233A] border border-white/5 text-gray-200 p-3 rounded-2xl rounded-tl-none shadow-md text-sm">
+                                            ${msg.content}
+                                        </div>
+                                        <p class="text-[10px] text-gray-500 mt-1">${timeStr}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+                
+                lucide.createIcons();
+            } catch (err) {
+                console.error('Failed to load messages', err);
+            }
+        }
+
+        async function sendChatMessage() {
+            if (!currentChatUserId || !token) return;
+            const input = document.getElementById('chat-input-field');
+            const text = input.value.trim();
+            if(!text) return;
+            
+            input.value = ''; // clear immediately
+            
+            try {
+                await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ receiverId: currentChatUserId, content: text })
+                });
+                loadChatMessages();
+                if (typeof refreshMessageUnread === 'function') refreshMessageUnread();
+            } catch(err) {
+                console.error("Failed to send message", err);
+            }
+        }
+
+        // ====================================================
+        // FULL BUTTON INTERACTIVITY
+        // ====================================================
+
+        // --- BOOKINGS TABS ---
+        function switchBookingTab(tab) {
+            document.querySelectorAll('.booking-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[id^="booking-tab-"]').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('text-gray-500');
+            });
+            const content = document.getElementById(`booking-content-${tab}`);
+            const tabBtn = document.getElementById(`booking-tab-${tab}`);
+            if (content) content.classList.remove('hidden');
+            if (tabBtn) { tabBtn.classList.add('tab-active'); tabBtn.classList.remove('text-gray-500'); }
+            loadUserBookings(tab);
+        }
+
+        function renderBookingCard(booking) {
+            const mentor = booking.mentor || {};
+            const badgeMap = {
+                pending: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
+                accepted: 'bg-green-500/10 text-green-400 border-green-500/20',
+                waitlist: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+                completed: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+                rejected: 'bg-red-500/10 text-red-400 border-red-500/20',
+                cancelled: 'bg-red-500/10 text-red-400 border-red-500/20'
+            };
+            const when = booking.scheduledAt
+                ? new Date(booking.scheduledAt).toLocaleString()
+                : 'Scheduling in progress';
+            const canProposeTime = ['pending', 'accepted', 'waitlist'].includes(String(booking.status || ''));
+            const canRate = String(booking.status || '') === 'completed' && !booking.hasMyRating;
+            return `
+                <div class="bg-[#131A2A] border border-white/10 rounded-2xl p-5 flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl overflow-hidden border border-white/10 shrink-0">
+                        <img src="${mentor.avatar || 'https://ui-avatars.com/api/?name=M&background=random&color=fff&size=150'}" class="w-full h-full object-cover">
+                    </div>
+                    <div class="flex-1 min-w-0">
+                        <div class="font-semibold text-white truncate">${booking.title || 'Mentorship Session'}</div>
+                        <div class="text-sm text-gray-400 truncate">With ${mentor.name || 'Mentor'} • ${when}</div>
+                    </div>
+                    <span class="px-3 py-1 text-xs font-bold rounded-full border ${badgeMap[booking.status] || 'bg-white/10 text-white border-white/20'}">${booking.status}</span>
+                    <div class="flex gap-2">
+                        ${canProposeTime ? `<button onclick="proposeNewTime('${booking._id}')" class="px-3 py-1.5 bg-white/10 border border-white/10 text-white text-xs rounded-lg">Propose time</button>` : ''}
+                        ${canRate ? `<button onclick="rateBooking('${booking._id}', '${(mentor.name || 'Mentor').replace(/'/g, "\\'")}')" class="px-3 py-1.5 bg-[#F5C97A] text-[#0B0F19] text-xs font-bold rounded-lg">Rate</button>` : ''}
+                    </div>
+                </div>
+            `;
+        }
+
+        async function loadUserBookings(tab = 'upcoming') {
+            const content = document.getElementById(`booking-content-${tab}`);
+            if (!content || !token) return;
+            content.innerHTML = '<p class="text-gray-500">Loading bookings...</p>';
+            try {
+                const res = await fetch('/api/bookings/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to fetch bookings');
+                const list = Array.isArray(data[tab]) ? data[tab] : [];
+                if (!list.length) {
+                    content.innerHTML = '<p class="text-gray-500">No bookings in this section yet.</p>';
+                    return;
+                }
+                content.innerHTML = `<div class="space-y-3">${list.map(renderBookingCard).join('')}</div>`;
+            } catch (error) {
+                console.error(error);
+                content.innerHTML = '<p class="text-red-400">Failed to load bookings from database.</p>';
+            }
+        }
+
+        // --- IMPACT TABS ---
+        function switchImpactTab(tab) {
+            document.querySelectorAll('.impact-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[id^="impact-tab-"]').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('text-gray-500');
+            });
+            const content = document.getElementById(`impact-content-${tab}`);
+            const tabBtn = document.getElementById(`impact-tab-${tab}`);
+            if (content) content.classList.remove('hidden');
+            if (tabBtn) { tabBtn.classList.add('tab-active'); tabBtn.classList.remove('text-gray-500'); }
+        }
+
+        
+        async function loadUserWallet() {
+            const token = localStorage.getItem('abroadly_token');
+            if(!token) return;
+            try {
+                const res = await fetch('/api/user/profile', { headers: { 'Authorization': 'Bearer ' + token } });
+                const data = await res.json();
+                if (data && typeof data.walletBalance !== 'undefined') {
+                    const display = document.getElementById('wallet-balance-display');
+                    if (display) display.innerHTML = data.walletBalance.toLocaleString('fr-DZ') + ' <span class="text-xl text-gray-400">DZD</span>';
+                    currentUser.walletBalance = data.walletBalance;
+                    localStorage.setItem('abroadly_user', JSON.stringify({ ...JSON.parse(localStorage.getItem('abroadly_user') || '{}'), ...data }));
+                    const list = document.getElementById('wallet-transactions-list');
+                    if (list && Array.isArray(data.transactions)) {
+                        if (!data.transactions.length) {
+                            list.innerHTML = '<p class="text-sm text-gray-500">No transactions yet.</p>';
+                        } else {
+                            const rows = data.transactions.slice().reverse().map((t) => {
+                                const amt = t.amount;
+                                const pos = t.type === 'credit';
+                                const d = t.date ? new Date(t.date).toLocaleString() : '';
+                                return `<div class="flex items-center justify-between p-4 bg-[#1A233A] rounded-xl border border-white/5">
+                                    <div class="flex items-center gap-4 min-w-0">
+                                        <div class="w-10 h-10 rounded-full flex items-center justify-center ${pos ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-300'}">
+                                            <i data-lucide="${pos ? 'arrow-down-left' : 'arrow-up-right'}" class="w-5 h-5"></i>
+                                        </div>
+                                        <div class="min-w-0"><div class="text-white font-medium truncate">${(t.description || '').replace(/</g,'')}</div><div class="text-xs text-gray-400">${d}</div></div>
+                                    </div>
+                                    <div class="font-bold shrink-0 ${pos ? 'text-green-400' : 'text-red-300'}">${pos ? '+' : '-'}${Number(amt).toLocaleString('fr-DZ')} DZD</div>
+                                </div>`;
+                            });
+                            list.innerHTML = rows.join('');
+                            if (window.lucide) lucide.createIcons();
+                        }
+                    }
+                }
+            } catch(e) { console.error(e); }
+        }
+
+        async function processAddFunds() {
+            const amount = document.getElementById('fund-amount').value;
+            const token = localStorage.getItem('abroadly_token');
+            if(!amount || amount <= 0) return showToast('Please enter a valid amount', 'info');
+            
+            try {
+                const res = await fetch('/api/user/wallet/add', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({
+                        amount: Number(amount),
+                        method: 'baridimob',
+                        provider: 'manual',
+                        providerTransactionId: `MANUAL-${Date.now()}`
+                    })
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    showToast(data.message, 'check-circle');
+                    document.getElementById('add-funds-modal').classList.add('hidden');
+                    document.getElementById('fund-amount').value = '';
+                    loadUserWallet();
+                } else {
+                    showToast(data.error || 'Failed to add funds', 'alert-circle');
+                }
+            } catch(e) {
+                showToast('Network error', 'alert-circle');
+            }
+        }
+        
+        // Also load wallet on DOMContentLoaded
+        document.addEventListener('DOMContentLoaded', () => {
+            loadUserWallet();
+        });
+
+        // --- ACCEPT SESSION ---
+        function acceptSession(btn) {
+            const card = btn.closest('div.rounded-2xl') || btn.closest('[class*="rounded-2xl"]');
+            btn.innerHTML = '✅ Accepted!';
+            btn.disabled = true;
+            btn.classList.replace('bg-[#F5C97A]', 'bg-green-500/30');
+            btn.classList.add('text-green-400');
+            if (card) {
+                const dot = card.querySelector('.animate-pulse');
+                if (dot) dot.style.display = 'none';
+            }
+            showToast('🎉 Session accepted! Check your Bookings tab.', 'calendar-check');
+            switchBookingTab('upcoming');
+            setTimeout(() => showPage('bookings'), 1500);
+        }
+
+        
+        // Override explore mentor booking to use the wallet POST logic instead of just UI
+        window.bookMentorSession = async function(mentorId, mentorName) {
+            const token = localStorage.getItem('abroadly_token');
+            if(!token) return showToast('Please login first', 'info');
+            
+            showToast('Booking session with '+mentorName+'...', 'clock');
+            try {
+                const now = new Date();
+                const date = now.toISOString().slice(0, 10);
+                const time = now.toTimeString().slice(0, 5);
+                const res = await fetch('/api/user/book', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({
+                        mentorId,
+                        date,
+                        time,
+                        title: 'Session with ' + mentorName,
+                        goalType: 'Study Abroad Guidance',
+                        meetingMode: 'video',
+                        durationMinutes: 45
+                    })
+                });
+                const data = await res.json();
+                if(res.ok) {
+                    showToast('✅ Session booked! ' + mentorName + ' has been paid.', 'check-circle');
+                    loadUserWallet(); // update balance
+                    switchBookingTab('pending');
+                    showPage('bookings');
+                } else {
+                    showToast(data.error || 'Booking failed.', 'alert-circle');
+                }
+            } catch(e) {
+                showToast('Network error', 'alert-circle');
+            }
+        }
+
+        // --- PROPOSE NEW TIME ---
+        async function proposeNewTime(bookingId) {
+            const raw = window.prompt('Enter new date/time (YYYY-MM-DDTHH:mm)');
+            if (!raw) return;
+            const when = new Date(raw);
+            if (Number.isNaN(when.getTime())) return showToast('Invalid date format.', 'alert-circle');
+            try {
+                const res = await fetch(`/api/bookings/${bookingId}/details`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ scheduledAt: when.toISOString() })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not update schedule.');
+                showToast('📅 Booking schedule updated.', 'calendar-check');
+                switchBookingTab('upcoming');
+                loadUserCalendar();
+            } catch (error) {
+                showToast(error.message || 'Failed to update booking.', 'alert-circle');
+            }
+        }
+
+        async function rateBooking(bookingId, mentorName = 'Mentor') {
+            const stars = window.prompt(`Rate ${mentorName} from 1 to 5`);
+            if (!stars) return;
+            const rating = Number(stars);
+            if (!Number.isFinite(rating) || rating < 1 || rating > 5) {
+                return showToast('Rating must be from 1 to 5.', 'alert-circle');
+            }
+            const comment = window.prompt('Optional comment');
+            try {
+                const res = await fetch('/api/ratings', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ bookingId, rating, comment: comment || '' })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to submit rating.');
+                showToast('⭐ Thank you! Rating submitted.', 'star');
+                switchBookingTab('history');
+            } catch (error) {
+                showToast(error.message || 'Failed to submit rating.', 'alert-circle');
+            }
+        }
+
+        function downloadPaymentsCsv() {
+            const auth = localStorage.getItem('abroadly_token');
+            if (!auth) return;
+            fetch('/api/payments/me/export.csv', { headers: { 'Authorization': 'Bearer ' + auth } })
+                .then((res) => {
+                    if (!res.ok) throw new Error('Could not export CSV.');
+                    return res.blob();
+                })
+                .then((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'abroadly-payments.csv';
+                    link.click();
+                    URL.revokeObjectURL(url);
+                })
+                .catch(() => showToast('Failed to export CSV.', 'alert-circle'));
+        }
+
+        // --- HEADER: BOOK SESSION BUTTON ---
+        const headerBookBtn = document.querySelector('header button.bg-\[\#F5C97A\]');
+        if (headerBookBtn) {
+            headerBookBtn.addEventListener('click', () => {
+                showPage('explore');
+                fetchDashboardMentors();
+            });
+        }
+
+        // --- HEADER: SEARCH BAR ---
+        const headerSearch = document.querySelector('header input[type="text"]');
+        if (headerSearch) {
+            headerSearch.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const val = e.target.value.trim();
+                    if (val) {
+                        showPage('explore');
+                        if (allDashboardMentors.length === 0) {
+                            fetchDashboardMentors().then(() => {
+                                document.getElementById('search-mentor-name').value = val;
+                                filterMentorsByName();
+                            });
+                        } else {
+                            document.getElementById('search-mentor-name').value = val;
+                            filterMentorsByName();
+                        }
+                    }
+                }
+            });
+        }
+
+
+        // --- MESSAGES: NEW MESSAGE MODAL ---
+        function openNewMessage() {
+            const modal = document.getElementById('new-message-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.remove('opacity-0');
+            modal.classList.add('opacity-100');
+        }
+        function closeNewMessage() {
+            const modal = document.getElementById('new-message-modal');
+            if (!modal) return;
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                if (modal.classList.contains('opacity-0')) modal.classList.add('hidden');
+            }, 180);
+        }
+
+    </script>
+
+    <!-- ============================================
+         WebRTC + Socket.io CALL ENGINE
+         ============================================ -->
+    <script>
+    // ─── SOCKET SETUP ──────────────────────────────────────────────────
+    const socket = io({ path: '/socket.io' });
+    const _authToken = localStorage.getItem('abroadly_token');
+
+    socket.on('connect', () => {
+        if (_authToken) socket.emit('register', _authToken);
+    });
+
+    socket.on('chat-message', (message) => {
+        if (typeof refreshMessageUnread === 'function') refreshMessageUnread();
+        if (!currentChatUserId) return;
+        const isCurrentThread =
+            (message.sender === currentChatUserId && message.receiver === currentUser._id) ||
+            (message.sender === currentUser._id && message.receiver === currentChatUserId);
+        if (isCurrentThread) loadChatMessages();
+    });
+
+    socket.on('dashboard-refresh', () => {
+        if (typeof loadUserBookings === 'function') loadUserBookings('upcoming');
+        if (typeof loadUserCalendar === 'function') loadUserCalendar();
+        if (typeof loadUserWallet === 'function') loadUserWallet();
+        if (typeof refreshMessageUnread === 'function') refreshMessageUnread();
+        if (typeof loadChatContacts === 'function') loadChatContacts();
+    });
+
+    // ─── STATE ─────────────────────────────────────────────────────────
+    let peerConnection = null;
+    let localStream = null;
+    let currentCallType = 'video';   // 'video' | 'audio'
+    let currentCallPartnerId = null; // userId of the other party
+
+    const STUN = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+    // ─── OPEN CALL UI ──────────────────────────────────────────────────
+    function openCallOverlay(type, partnerName) {
+        currentCallType = type;
+        document.getElementById('call-overlay').classList.remove('hidden');
+        document.getElementById('call-partner-name').textContent = partnerName || 'Mentor';
+        document.getElementById('call-status-text').textContent = 'Connecting…';
+        if (type === 'audio') {
+            document.getElementById('remote-video').style.display = 'none';
+            document.getElementById('audio-only-icon').classList.remove('hidden');
+        } else {
+            document.getElementById('remote-video').style.display = 'block';
+            document.getElementById('audio-only-icon').classList.add('hidden');
+        }
+    }
+
+    // ─── GET USER MEDIA ────────────────────────────────────────────────
+    async function getLocalMedia(type) {
+        const constraints = type === 'video'
+            ? { video: true, audio: true }
+            : { video: false, audio: true };
+        try {
+            localStream = await navigator.mediaDevices.getUserMedia(constraints);
+            const localVid = document.getElementById('local-video');
+            localVid.srcObject = localStream;
+            return localStream;
+        } catch (err) {
+            showToast('⛔ Camera/Mic permission denied. Please allow access.', 'camera-off');
+            throw err;
+        }
+    }
+
+    // ─── CREATE PEER CONNECTION ────────────────────────────────────────
+    function createPC() {
+        if (peerConnection) peerConnection.close();
+        peerConnection = new RTCPeerConnection(STUN);
+
+        // Send ICE candidates to the other side
+        peerConnection.onicecandidate = ({ candidate }) => {
+            if (candidate && currentCallPartnerId) {
+                socket.emit('ice-candidate', { targetUserId: currentCallPartnerId, candidate });
+            }
+        };
+
+        // Receive remote stream
+        peerConnection.ontrack = (event) => {
+            const remoteVid = document.getElementById('remote-video');
+            if (remoteVid.srcObject !== event.streams[0]) {
+                remoteVid.srcObject = event.streams[0];
+                document.getElementById('call-status-text').textContent = 'Connected';
+            }
+        };
+
+        peerConnection.onconnectionstatechange = () => {
+            const state = peerConnection.connectionState;
+            document.getElementById('call-status-text').textContent =
+                state === 'connected' ? '🟢 Connected' :
+                state === 'connecting' ? '⏳ Connecting…' :
+                state === 'disconnected' ? '🔴 Disconnected' : state;
+        };
+
+        return peerConnection;
+    }
+
+    // ─── INITIATE CALL (USER CALLS MENTOR) ────────────────────────────
+    async function startCall(type) {
+        if (!currentChatUserId) return;
+        currentCallPartnerId = currentChatUserId;
+        currentCallType = type;
+
+        try {
+            await getLocalMedia(type);
+            openCallOverlay(type, document.getElementById('active-chat-name').textContent);
+
+            const pc = createPC();
+            localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+            const offer = await pc.createOffer();
+            await pc.setLocalDescription(offer);
+
+            socket.emit('call-request', {
+                targetUserId: currentCallPartnerId,
+                callerName: currentUser.name || 'User',
+                callType: type,
+                offer
+            });
+
+            showToast('📞 Calling… waiting for mentor to answer.', 'phone-outgoing');
+        } catch (err) {
+            console.error('Failed to start call', err);
+            hangUp();
+        }
+    }
+
+    // ─── HANDLE ANSWER FROM MENTOR ─────────────────────────────────────
+    socket.on('call-answered', async ({ answer }) => {
+        if (!peerConnection) return;
+        await peerConnection.setRemoteDescription(new RTCSessionDescription(answer));
+        document.getElementById('call-status-text').textContent = '🟢 Connected';
+    });
+
+    // ─── INCOMING CALL (for when THIS user receives a call) ───────────
+    socket.on('incoming-call', async ({ callerId, callerName, callType, offer }) => {
+        currentCallPartnerId = callerId;
+        currentCallType = callType;
+
+        const accept = confirm(`📞 Incoming ${callType} call from ${callerName}. Accept?`);
+        if (!accept) {
+            socket.emit('call-declined', { targetUserId: callerId });
+            return;
+        }
+
+        try {
+            await getLocalMedia(callType);
+            openCallOverlay(callType, callerName);
+
+            const pc = createPC();
+            localStream.getTracks().forEach(track => pc.addTrack(track, localStream));
+
+            await pc.setRemoteDescription(new RTCSessionDescription(offer));
+            const answer = await pc.createAnswer();
+            await pc.setLocalDescription(answer);
+
+            socket.emit('call-accepted', { targetUserId: callerId, answer });
+        } catch (err) {
+            console.error('Failed to answer call', err);
+            hangUp();
+        }
+    });
+
+    // ─── ICE CANDIDATE from other side ────────────────────────────────
+    socket.on('ice-candidate', async ({ candidate }) => {
+        if (peerConnection && candidate) {
+            try {
+                await peerConnection.addIceCandidate(new RTCIceCandidate(candidate));
+            } catch (e) { console.error('ICE error', e); }
+        }
+    });
+
+    // ─── CALL REJECTED ─────────────────────────────────────────────────
+    socket.on('call-rejected', () => {
+        showToast('❌ Mentor declined the call.', 'phone-off');
+        hangUp();
+    });
+
+    socket.on('call-failed', ({ reason }) => {
+        showToast('⚠️ ' + reason, 'alert-circle');
+        hangUp();
+    });
+
+    // ─── REMOTE ENDED CALL ─────────────────────────────────────────────
+    socket.on('call-ended', () => {
+        showToast('📵 Call ended by the other party.', 'phone-off');
+        hangUp(true);
+    });
+
+    // ─── HANG UP ───────────────────────────────────────────────────────
+    function hangUp(skipRating = false) {
+        if (peerConnection) { peerConnection.close(); peerConnection = null; }
+        if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+        if (currentCallPartnerId) {
+            socket.emit('end-call', { targetUserId: currentCallPartnerId });
+        }
+        document.getElementById('call-overlay').classList.add('hidden');
+        const rv = document.getElementById('remote-video');
+        if (rv) rv.srcObject = null;
+        const lv = document.getElementById('local-video');
+        if (lv) lv.srcObject = null;
+
+        currentCallPartnerId = null;
+        sessionPaid = false;
+    }
+
+    // ─── CONTROLS ──────────────────────────────────────────────────────
+    let micMuted = false, camOff = false;
+    function toggleMic() {
+        if (!localStream) return;
+        micMuted = !micMuted;
+        localStream.getAudioTracks().forEach(t => t.enabled = !micMuted);
+        const btn = document.getElementById('btn-toggle-mic');
+        btn.innerHTML = micMuted
+            ? '<i data-lucide="mic-off" class="w-5 h-5"></i>'
+            : '<i data-lucide="mic" class="w-5 h-5"></i>';
+        lucide.createIcons();
+    }
+    function toggleCamera() {
+        if (!localStream) return;
+        camOff = !camOff;
+        localStream.getVideoTracks().forEach(t => t.enabled = !camOff);
+        const btn = document.getElementById('btn-toggle-cam');
+        btn.innerHTML = camOff
+            ? '<i data-lucide="camera-off" class="w-5 h-5"></i>'
+            : '<i data-lucide="camera" class="w-5 h-5"></i>';
+        lucide.createIcons();
+    }
+
+    // ─── PAYMENT → CALL FLOW (replaces old requestCallPayment) ────────
+    let sessionPaid = false;
+    let pendingCallType = 'video';
+
+    async function requestCallPayment(type = 'video') {
+        if (!currentChatUserId) {
+            showToast('Please select a mentor to call.', 'info');
+            return;
+        }
+        pendingCallType = type;
+
+        if (sessionPaid) {
+            startCall(type);
+            return;
+        }
+
+        // Fetch mentor price then show payment modal
+        try {
+            const res = await fetch('/api/mentors');
+            const mentors = await res.json();
+            const mentor = mentors.find(m => m._id === currentChatUserId);
+            const costDZD = mentor ? Math.round(Number(mentor.hourlyRate) || 0) : 0;
+            document.getElementById('modal-mentor-price').innerText = costDZD.toLocaleString('fr-DZ') + ' DZD';
+            document.getElementById('modal-wallet-warning').classList
+                .toggle('hidden', (currentUser.walletBalance || 0) >= costDZD);
+            document.getElementById('pay-call-modal').classList.remove('hidden');
+        } catch(e) {
+            showToast('Could not fetch mentor info.', 'alert-circle');
+        }
+    }
+
+    // processCallPaymentFor: sets type then processes payment
+    function processCallPaymentFor(type) {
+        pendingCallType = type;
+        processCallPayment();
+    }
+
+    async function processCallPayment() {
+        const btns = document.querySelectorAll('#pay-call-modal button');
+        btns.forEach(b => { if (!b.onclick?.toString().includes('hidden')) b.disabled = true; });
+        try {
+            const res = await fetch('/api/user/pay-call', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ mentorId: currentChatUserId })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                showToast('✅ Payment successful! Starting call…', 'check-circle');
+                currentUser.walletBalance = data.remainingBalance;
+                localStorage.setItem('abroadly_user', JSON.stringify({ ...currentUser, walletBalance: data.remainingBalance }));
+                document.getElementById('pay-call-modal').classList.add('hidden');
+                sessionPaid = true;
+                startCall(pendingCallType);
+            } else {
+                showToast('❌ ' + data.error, 'alert-circle');
+                if ((data.error || '').includes('Insufficient')) {
+                    document.getElementById('pay-call-modal').classList.add('hidden');
+                    document.getElementById('topup-modal').classList.remove('hidden');
+                }
+            }
+        } catch(e) { console.error('Payment Error', e); }
+        finally {
+            document.querySelectorAll('#pay-call-modal button').forEach(b => { b.disabled = false; });
+        }
+    }
+
+    async function processTopup(e) {
+        e.preventDefault();
+        const amount = parseInt(document.getElementById('topup-amount').value);
+        const providerTransactionId = document.getElementById('topup-transaction-id').value.trim();
+        const method = document.getElementById('topup-method').value;
+        if(isNaN(amount) || amount <= 0) return;
+        if (method !== 'card' && !providerTransactionId) {
+            showToast('Please enter payment transaction reference.', 'info');
+            return;
+        }
+        document.getElementById('topup-btn').innerText = 'Processing...';
+        try {
+            if (method === 'card') {
+                const checkoutRes = await fetch('/api/payments/stripe/create-checkout-session', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ amount })
+                });
+                const checkoutData = await checkoutRes.json();
+                if (!checkoutRes.ok || !checkoutData.checkoutUrl) {
+                    showToast(checkoutData.error || 'Unable to start card checkout.', 'alert-circle');
+                    return;
+                }
+                window.location.href = checkoutData.checkoutUrl;
+                return;
+            }
+
+            const res = await fetch('/api/user/wallet/add', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({
+                    amount,
+                    method,
+                    provider: 'manual',
+                    providerTransactionId
+                })
+            });
+            const data = await res.json();
+            if (res.ok) {
+                currentUser.walletBalance = data.walletBalance;
+                showToast('💳 Added ' + amount.toLocaleString('fr-DZ') + ' DZD to your wallet!', 'check-circle');
+                document.getElementById('topup-modal').classList.add('hidden');
+                document.getElementById('pay-call-modal').classList.remove('hidden');
+                loadUserWallet();
+            } else {
+                showToast(data.error || 'Top-up failed', 'alert-circle');
+            }
+        } catch(err) { console.error(err); }
+        document.getElementById('topup-btn').innerText = 'Add Funds Securely';
+    }
+
+    async function handleStripeReturnIfNeeded() {
+        const params = new URLSearchParams(window.location.search);
+        const sessionId = params.get('session_id');
+        const paymentSuccess = params.get('payment_success');
+        if (!sessionId || paymentSuccess !== '1') return;
+        try {
+            const res = await fetch(`/api/payments/stripe/confirm-session/${encodeURIComponent(sessionId)}`, {
+                headers: { 'Authorization': 'Bearer ' + token }
+            });
+            const data = await res.json();
+            if (res.ok && data.status === 'paid') {
+                currentUser.walletBalance = data.walletBalance;
+                loadUserWallet();
+                showToast('✅ Card payment confirmed and wallet updated.', 'check-circle');
+            } else {
+                showToast(data.error || 'Payment is still processing.', 'clock');
+            }
+        } catch (error) {
+            console.error(error);
+        } finally {
+            const cleanUrl = `${window.location.origin}${window.location.pathname}`;
+            window.history.replaceState({}, document.title, cleanUrl);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => { handleStripeReturnIfNeeded(); });
+    </script>
+
+
+    <!-- Modals -->
+    <!-- Pay Call Modal -->
+    <div id="pay-call-modal" class="hidden fixed inset-0 z-50 bg-[#0B0F19]/80 flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-gradient-to-b from-[#1A233A] to-[#131A2A] border border-[#F5C97A]/20 rounded-3xl p-8 w-full max-w-sm relative shadow-[0_20px_50px_rgba(245,201,122,0.15)]">
+            <div class="absolute -top-12 -right-12 w-32 h-32 bg-[#F5C97A]/10 rounded-full blur-2xl pointer-events-none"></div>
+            <h3 class="text-2xl font-bold text-white mb-2 tracking-tight">🔒 Unlock Call</h3>
+            <p class="text-sm text-gray-400 mb-4">Pay the session fee to start your live call with the mentor. Payment is deducted from your wallet.</p>
+            <div class="bg-[#0B0F19] rounded-xl p-4 mb-4 border border-white/5 flex justify-between items-center">
+                <span class="text-sm text-gray-400">Session Fee:</span>
+                <span id="modal-mentor-price" class="text-lg font-bold text-[#F5C97A]">-- DZD</span>
+            </div>
+            <div id="modal-wallet-warning" class="hidden text-xs text-red-400 bg-red-500/10 p-3 rounded-xl mb-4 border border-red-500/20">
+                ⚠️ Insufficient balance. Please top up your wallet first.
+            </div>
+            <div class="flex flex-col gap-2 mb-4">
+                <button onclick="processCallPaymentFor('video')" class="w-full py-3 rounded-xl bg-[#F5C97A] text-[#0B0F19] text-sm font-bold hover:bg-[#e8b55a] flex items-center justify-center gap-2">
+                    <i data-lucide="video" class="w-4 h-4"></i> Pay & Start Video Call
+                </button>
+                <button onclick="processCallPaymentFor('audio')" class="w-full py-2.5 rounded-xl bg-white/10 text-white text-sm font-medium hover:bg-white/20 flex items-center justify-center gap-2 border border-white/10">
+                    <i data-lucide="phone" class="w-4 h-4"></i> Pay & Start Audio Call
+                </button>
+            </div>
+            <button onclick="document.getElementById('pay-call-modal').classList.add('hidden')" class="w-full py-2 text-gray-500 text-sm hover:text-white">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Top Up Modal -->
+    <div id="topup-modal" class="hidden fixed inset-0 z-50 bg-[#0B0F19]/80 flex items-center justify-center p-4 backdrop-blur-md">
+        <div class="bg-gradient-to-b from-[#131A2A] to-[#0B0F19] border border-green-500/30 rounded-3xl p-8 w-full max-w-sm relative shadow-[0_20px_50px_rgba(34,197,94,0.15)] transform transition-all duration-300 scale-100 hover:scale-[1.02]">
+            <div class="absolute -top-10 -left-10 w-40 h-40 bg-green-500/10 rounded-full blur-2xl pointer-events-none"></div>
+            <h3 class="text-2xl font-bold text-white mb-2 tracking-tight flex items-center gap-2">
+                <i data-lucide="credit-card" class="w-6 h-6 text-green-400"></i> Top Up Balance
+            </h3>
+            <p class="text-sm text-gray-400 mb-6 leading-relaxed">Add funds with a real payment reference. BaridiMob and CCP references are stored with the payment record before the wallet is updated.</p>
+            <form onsubmit="processTopup(event)">
+                <div class="mb-4">
+                    <label class="block text-xs text-gray-400 mb-1">Payment Method</label>
+                    <select id="topup-method" class="w-full bg-[#0B0F19] border border-white/10 rounded-lg p-3 text-white text-sm focus:border-[#F5C97A] outline-none mb-2" required>
+                        <option value="baridimob">BaridiMob</option>
+                        <option value="ccp">CCP</option>
+                        <option value="card">Visa / Mastercard</option>
+                        <option value="paypal">PayPal</option>
+                        <option value="bank_transfer">Bank Transfer</option>
+                    </select>
+                    <div class="flex gap-2">
+                        <input id="topup-transaction-id" type="text" placeholder="BaridiMob or CCP transaction reference" class="w-full bg-[#0B0F19] border border-white/10 rounded-lg p-3 text-white text-sm focus:border-[#F5C97A] outline-none">
+                    </div>
+                </div>
+                <div class="mb-6">
+                    <label class="block text-xs text-gray-400 mb-1">Amount to Add (DZD)</label>
+                    <input type="number" id="topup-amount" min="1000" placeholder="e.g. 5000" class="w-full bg-[#0B0F19] border border-white/10 rounded-lg p-3 text-white text-sm font-bold focus:border-[#F5C97A] outline-none" required>
+                </div>
+                <div class="flex gap-3">
+                    <button type="button" onclick="document.getElementById('topup-modal').classList.add('hidden')" class="flex-1 py-2 rounded-xl border border-white/10 text-white text-sm font-medium hover:bg-white/5">Cancel</button>
+                    <button id="topup-btn" type="submit" class="flex-1 py-2 rounded-xl bg-green-500 text-white text-sm font-bold hover:bg-green-600 shadow-lg shadow-green-500/20">Add Funds Securely</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ════════════════════════════════════════════════════════════
+         IN-CALL VIDEO OVERLAY
+    ═════════════════════════════════════════════════════════════ -->
+    <div id="call-overlay" class="hidden fixed inset-0 z-[999] bg-black flex flex-col">
+        <!-- Remote Video (full screen) -->
+        <video id="remote-video" autoplay playsinline class="w-full h-full object-cover"></video>
+
+        <!-- Audio only icon (shown when audio call) -->
+        <div id="audio-only-icon" class="hidden absolute inset-0 flex items-center justify-center bg-[#0B0F19]">
+            <div class="text-center">
+                <div class="w-28 h-28 bg-[#F5C97A]/20 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-[#F5C97A]/50 animate-pulse">
+                    <i data-lucide="phone-call" class="w-14 h-14 text-[#F5C97A]"></i>
+                </div>
+                <p class="text-white text-xl font-bold" id="call-partner-name">Mentor</p>
+                <p class="text-gray-400 text-sm mt-1" id="call-status-text">Connecting…</p>
+            </div>
+        </div>
+
+        <!-- Local video (picture-in-picture) -->
+        <video id="local-video" autoplay playsinline muted class="absolute bottom-24 right-4 w-36 h-24 object-cover rounded-2xl border-2 border-white/30 shadow-2xl"></video>
+
+        <!-- Top bar -->
+        <div class="absolute top-0 left-0 right-0 p-4 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent">
+            <div>
+                <p class="text-white font-bold text-lg" id="call-partner-name-top">Mentor</p>
+                <p class="text-green-400 text-sm" id="call-status-text-top">Connecting…</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                <span class="text-white text-sm font-medium">LIVE</span>
+            </div>
+        </div>
+
+        <!-- Bottom controls -->
+        <div class="absolute bottom-0 left-0 right-0 p-6 flex items-center justify-center gap-4 bg-gradient-to-t from-black/70 to-transparent">
+            <button id="btn-toggle-mic" onclick="toggleMic()" class="w-14 h-14 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-all backdrop-blur">
+                <i data-lucide="mic" class="w-5 h-5"></i>
+            </button>
+            <button id="btn-toggle-cam" onclick="toggleCamera()" class="w-14 h-14 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-all backdrop-blur">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+            </button>
+            <button onclick="hangUp()" class="w-20 h-14 bg-red-600 hover:bg-red-700 rounded-full flex items-center justify-center text-white transition-all shadow-lg shadow-red-600/40">
+                <i data-lucide="phone-off" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="shared-auth.js"></script>
+    <script src="dashboard-app.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,1171 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abroadly | Study Abroad Mentorship</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0B0F19;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before, body::after {
+            content: '';
+            position: fixed;
+            pointer-events: none;
+            z-index: 0;
+            border-radius: 50%;
+            filter: blur(100px);
+        }
+
+        body::before {
+            top: -150px; right: -150px;
+            width: 600px; height: 600px;
+            background: radial-gradient(circle, rgba(245,201,122,0.06) 0%, transparent 70%);
+            animation: glow-pulse 6s ease-in-out infinite;
+        }
+
+        body::after {
+            bottom: -150px; left: -100px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 70%);
+        }
+
+        @keyframes glow-pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        ::selection {
+            background-color: rgba(245, 201, 122, 0.3);
+        }
+
+        .gradient-ribbon {
+            position: absolute;
+            filter: blur(100px);
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        /* FAQ Transition Utilities */
+        .faq-content {
+            transition: max-height 0.3s ease-in-out, padding 0.3s ease-in-out;
+            max-height: 0;
+        }
+
+        .faq-content.open {
+            max-height: 500px;
+            /* Arbitrary large enough value */
+        }
+    </style>
+</head>
+
+<body id="top" class="min-h-screen antialiased selection:bg-[#F5C97A]/30">
+
+    <!-- Navbar -->
+    <nav class="fixed w-full z-50 bg-[#0B0F19]/80 backdrop-blur-md border-b border-white/5">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-20">
+                <a href="landingpage.html" class="flex items-center gap-2">
+                    <i data-lucide="globe" class="h-8 w-8 text-[#F5C97A]"></i>
+                    <span class="text-2xl font-bold tracking-tight text-white">Abroadly</span>
+                </a>
+
+                <div class="hidden md:flex items-center space-x-8">
+                    <a href="#how-it-works" class="text-gray-300 hover:text-[#F5C97A] transition-colors">How it
+                        Works</a>
+                    <a href="mentors.html" class="text-gray-300 hover:text-[#F5C97A] transition-colors">Mentors</a>
+                    <a href="#reviews" class="text-gray-300 hover:text-[#F5C97A] transition-colors">Reviews</a>
+                    <a href="#faq" class="text-gray-300 hover:text-[#F5C97A] transition-colors">FAQ</a>
+                    <div id="landing-auth-actions"></div>
+                </div>
+
+                <div class="md:hidden flex items-center">
+                    <button id="mobile-menu-btn" class="text-gray-300 hover:text-white transition-colors">
+                        <i data-lucide="menu" id="menu-icon-open" class="h-6 w-6"></i>
+                        <i data-lucide="x" id="menu-icon-close" class="h-6 w-6 hidden"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Mobile Menu -->
+        <div id="mobile-menu"
+            class="hidden md:hidden bg-[#0B0F19] border-b border-white/5 px-4 pt-2 pb-6 space-y-4 shadow-xl absolute w-full left-0 top-20">
+            <a href="#how-it-works"
+                class="mobile-link block px-3 py-2 text-base font-medium text-gray-300 hover:text-[#F5C97A]">How it
+                Works</a>
+            <a href="mentors.html"
+                class="mobile-link block px-3 py-2 text-base font-medium text-gray-300 hover:text-[#F5C97A]">Mentors</a>
+            <a href="#reviews"
+                class="mobile-link block px-3 py-2 text-base font-medium text-gray-300 hover:text-[#F5C97A]">Reviews</a>
+            <a href="#faq"
+                class="mobile-link block px-3 py-2 text-base font-medium text-gray-300 hover:text-[#F5C97A]">FAQ</a>
+            <div id="landing-mobile-auth-actions" class="mt-4"></div>
+        </div>
+    </nav>
+
+    <main>
+        <!-- Hero Section -->
+        <section class="relative pt-32 pb-20 lg:pt-48 lg:pb-32 overflow-hidden">
+            <!-- Background Gradients -->
+            <div
+                class="gradient-ribbon top-0 left-0 w-full h-[500px] bg-gradient-to-r from-blue-600 via-purple-600 to-[#F5C97A] rounded-[100%] transform -translate-y-1/2">
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="flex flex-col lg:flex-row items-center gap-12">
+
+                    <!-- Text Content -->
+                    <div class="flex-1 text-center lg:text-left">
+                        <div
+                            class="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-white/5 border border-white/10 mb-6 backdrop-blur-sm text-sm font-medium text-[#F5C97A]">
+                            <span class="w-2 h-2 rounded-full bg-[#F5C97A] animate-pulse"></span>
+                            Algeria's #1 Study Abroad Platform
+                        </div>
+                        <p class="mb-4 text-sm md:text-base font-semibold tracking-[0.2em] text-[#F5C97A] uppercase">بسم الله الرحمن الرحيم</p>
+                        <h1 class="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight mb-6">
+                            Study Abroad Without <span
+                                class="text-transparent bg-clip-text bg-gradient-to-r from-[#F5C97A] to-yellow-200">Scams,
+                                Confusion,</span> or Wasted Money.
+                        </h1>
+                        <p class="text-lg md:text-xl text-gray-400 mb-8 max-w-2xl mx-auto lg:mx-0">
+                            Connect with verified mentors from top global universities. Get real, personalized guidance
+                            from your application all the way to your arrival.
+                        </p>
+
+                        <div class="flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-4">
+                            <a href="signup.html" id="hero-primary-cta"
+                                class="w-full sm:w-auto bg-gradient-to-r from-[#F5C97A] to-[#f3bd57] text-[#0B0F19] px-8 py-4 rounded-full font-semibold text-lg transition-all shadow-[0_10px_25px_rgba(245,201,122,0.3)] hover:shadow-[0_15px_35px_rgba(245,201,122,0.5)] transform hover:-translate-y-1 hover:scale-[1.02] flex items-center justify-center gap-2 border border-[#F5C97A]/50">
+                                Get Free Assessment <i data-lucide="arrow-right" class="h-5 w-5"></i>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- Visual/Image area -->
+                    <div class="flex-1 w-full max-w-lg lg:max-w-none relative">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-tr from-blue-500/20 to-[#F5C97A]/20 rounded-[24px] blur-2xl transform rotate-3">
+                        </div>
+                        <div
+                            class="relative bg-[#131A2A] border border-white/10 rounded-[24px] p-2 shadow-2xl overflow-hidden aspect-[4/3]">
+                            <div
+                                class="absolute inset-0 bg-[url('https://images.unsplash.com/photo-1523240795612-9a054b0db644?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80')] bg-cover bg-center opacity-60 mix-blend-overlay">
+                            </div>
+
+                            <!-- Floating UI Elements -->
+                            <div
+                                class="absolute top-6 left-6 bg-white/10 backdrop-blur-md border border-white/20 p-3 rounded-2xl flex items-center gap-3 animate-[bounce_4s_infinite]">
+                                <div class="w-10 h-10 rounded-full bg-green-500/20 flex items-center justify-center">
+                                    <i data-lucide="check-circle" class="h-5 w-5 text-green-400"></i>
+                                </div>
+                                <div>
+                                    <p class="text-xs text-gray-300">Application Status</p>
+                                    <p class="text-sm font-semibold text-white">Accepted in Germany</p>
+                                </div>
+                            </div>
+
+                            <div
+                                class="absolute bottom-6 right-6 bg-[#0B0F19]/80 backdrop-blur-md border border-[#F5C97A]/30 p-3 rounded-2xl flex items-center gap-3 animate-[bounce_5s_infinite_reverse]">
+                                <div
+                                    class="w-10 h-10 rounded-full bg-blue-500 flex items-center justify-center overflow-hidden">
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&w=100&h=100&fit=crop"
+                                        alt="Mentor" class="w-full h-full object-cover" />
+                                </div>
+                                <div>
+                                    <p class="text-xs text-[#F5C97A]">Verified Mentor</p>
+                                    <p class="text-sm font-semibold text-white">Tariq (TUM Munich)</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Problem Section -->
+        <section class="py-24 bg-[#0B0F19] relative border-t border-white/5">
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-[#F5C97A] font-semibold tracking-wide uppercase text-sm mb-2">The Challenge</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold">Why Applying Today is Broken</h3>
+                </div>
+
+                <div class="relative pl-6 md:pl-0">
+                    <!-- Vertical Line -->
+                    <div
+                        class="absolute left-6 md:left-1/2 top-0 bottom-0 w-0.5 bg-gradient-to-b from-[#F5C97A] via-[#F5C97A]/30 to-transparent transform md:-translate-x-1/2">
+                    </div>
+
+                    <div class="space-y-12">
+                        <!-- Problem 1 -->
+                        <div class="relative flex flex-col md:flex-row items-start md:items-center md:flex-row-reverse">
+                            <div
+                                class="absolute left-[-29px] md:left-1/2 top-1 md:top-1/2 w-4 h-4 rounded-full bg-[#0B0F19] border-2 border-[#F5C97A] transform md:-translate-x-1/2 md:-translate-y-1/2 z-10 shadow-[0_0_10px_rgba(245,201,122,0.5)]">
+                            </div>
+                            <div class="w-full md:w-1/2 md:pl-12">
+                                <div
+                                    class="bg-[#131A2A] p-6 rounded-[16px] border border-white/5 hover:border-[#F5C97A]/30 transition-colors shadow-lg">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <i data-lucide="alert-circle" class="h-5 w-5 text-[#F5C97A]"></i>
+                                        <h4 class="text-xl font-semibold">No trusted guidance</h4>
+                                    </div>
+                                    <p class="text-gray-400">Algerian students lack reliable, localized support for
+                                        studying abroad.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Problem 2 -->
+                        <div class="relative flex flex-col md:flex-row items-start md:items-center">
+                            <div
+                                class="absolute left-[-29px] md:left-1/2 top-1 md:top-1/2 w-4 h-4 rounded-full bg-[#0B0F19] border-2 border-[#F5C97A] transform md:-translate-x-1/2 md:-translate-y-1/2 z-10 shadow-[0_0_10px_rgba(245,201,122,0.5)]">
+                            </div>
+                            <div class="w-full md:w-1/2 md:pr-12">
+                                <div
+                                    class="bg-[#131A2A] p-6 rounded-[16px] border border-white/5 hover:border-[#F5C97A]/30 transition-colors shadow-lg">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <i data-lucide="alert-circle" class="h-5 w-5 text-[#F5C97A]"></i>
+                                        <h4 class="text-xl font-semibold">Fake online advice</h4>
+                                    </div>
+                                    <p class="text-gray-400">Social media is full of outdated, misleading, or
+                                        scam-driven information.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Problem 3 -->
+                        <div class="relative flex flex-col md:flex-row items-start md:items-center md:flex-row-reverse">
+                            <div
+                                class="absolute left-[-29px] md:left-1/2 top-1 md:top-1/2 w-4 h-4 rounded-full bg-[#0B0F19] border-2 border-[#F5C97A] transform md:-translate-x-1/2 md:-translate-y-1/2 z-10 shadow-[0_0_10px_rgba(245,201,122,0.5)]">
+                            </div>
+                            <div class="w-full md:w-1/2 md:pl-12">
+                                <div
+                                    class="bg-[#131A2A] p-6 rounded-[16px] border border-white/5 hover:border-[#F5C97A]/30 transition-colors shadow-lg">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <i data-lucide="alert-circle" class="h-5 w-5 text-[#F5C97A]"></i>
+                                        <h4 class="text-xl font-semibold">No verified mentors</h4>
+                                    </div>
+                                    <p class="text-gray-400">Hard to verify if 'agencies' or online advisors actually
+                                        studied where they claim.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Problem 4 -->
+                        <div class="relative flex flex-col md:flex-row items-start md:items-center">
+                            <div
+                                class="absolute left-[-29px] md:left-1/2 top-1 md:top-1/2 w-4 h-4 rounded-full bg-[#0B0F19] border-2 border-[#F5C97A] transform md:-translate-x-1/2 md:-translate-y-1/2 z-10 shadow-[0_0_10px_rgba(245,201,122,0.5)]">
+                            </div>
+                            <div class="w-full md:w-1/2 md:pr-12">
+                                <div
+                                    class="bg-[#131A2A] p-6 rounded-[16px] border border-white/5 hover:border-[#F5C97A]/30 transition-colors shadow-lg">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <i data-lucide="alert-circle" class="h-5 w-5 text-[#F5C97A]"></i>
+                                        <h4 class="text-xl font-semibold">Costly mistakes</h4>
+                                    </div>
+                                    <p class="text-gray-400">One application or visa error can waste months of time and
+                                        thousands of dinars.</p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Problem 5 -->
+                        <div class="relative flex flex-col md:flex-row items-start md:items-center md:flex-row-reverse">
+                            <div
+                                class="absolute left-[-29px] md:left-1/2 top-1 md:top-1/2 w-4 h-4 rounded-full bg-[#0B0F19] border-2 border-[#F5C97A] transform md:-translate-x-1/2 md:-translate-y-1/2 z-10 shadow-[0_0_10px_rgba(245,201,122,0.5)]">
+                            </div>
+                            <div class="w-full md:w-1/2 md:pl-12">
+                                <div
+                                    class="bg-[#131A2A] p-6 rounded-[16px] border border-white/5 hover:border-[#F5C97A]/30 transition-colors shadow-lg">
+                                    <div class="flex items-center gap-3 mb-2">
+                                        <i data-lucide="alert-circle" class="h-5 w-5 text-[#F5C97A]"></i>
+                                        <h4 class="text-xl font-semibold">Parental anxiety</h4>
+                                    </div>
+                                    <p class="text-gray-400">Parents worry about fraud and the safety of their children
+                                        going abroad.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Solution Section -->
+        <section class="py-24 bg-[#0B0F19] relative" id="solution">
+            <div
+                class="gradient-ribbon top-1/2 right-0 w-[600px] h-[600px] bg-gradient-to-l from-purple-600 via-blue-600 to-[#F5C97A] rounded-full transform -translate-y-1/2">
+            </div>
+
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div class="text-center mb-16">
+                    <h2 class="text-[#F5C97A] font-semibold tracking-wide uppercase text-sm mb-2">The Abroadly Way</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold mb-4">Our Innovative Solution</h3>
+                    <p class="text-gray-400 max-w-2xl mx-auto">We replace confusion and scams with clarity and trust
+                        through our verified digital mentorship platform.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                    <!-- Column 1 -->
+                    <div
+                        class="bg-gradient-to-b from-[#131A2A] to-[#0B0F19] p-8 rounded-[16px] border border-white/10 hover:-translate-y-2 transition-transform duration-300">
+                        <div
+                            class="w-14 h-14 rounded-full bg-blue-500/10 flex items-center justify-center mb-6 border border-blue-500/20">
+                            <i data-lucide="globe" class="h-7 w-7 text-blue-400"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold mb-4">The Solution</h4>
+                        <p class="text-gray-400 leading-relaxed">
+                            A digital mentorship platform connecting ambitious Algerian students directly with verified
+                            mentors already studying abroad in target countries.
+                        </p>
+                    </div>
+
+                    <!-- Column 2 -->
+                    <div
+                        class="bg-gradient-to-b from-[#131A2A] to-[#0B0F19] p-8 rounded-[16px] border border-[#F5C97A]/20 hover:-translate-y-2 transition-transform duration-300 relative overflow-hidden">
+                        <div class="absolute top-0 right-0 w-32 h-32 bg-[#F5C97A]/5 rounded-bl-full"></div>
+                        <div
+                            class="w-14 h-14 rounded-full bg-[#F5C97A]/10 flex items-center justify-center mb-6 border border-[#F5C97A]/30">
+                            <i data-lucide="shield" class="h-7 w-7 text-[#F5C97A]"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold mb-4">Key Features</h4>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-2 text-gray-300">
+                                <i data-lucide="check-circle" class="h-5 w-5 text-[#F5C97A] shrink-0 mt-0.5"></i>
+                                <span>Verified identity & education</span>
+                            </li>
+                            <li class="flex items-start gap-2 text-gray-300">
+                                <i data-lucide="check-circle" class="h-5 w-5 text-[#F5C97A] shrink-0 mt-0.5"></i>
+                                <span>First intro session free</span>
+                            </li>
+                            <li class="flex items-start gap-2 text-gray-300">
+                                <i data-lucide="check-circle" class="h-5 w-5 text-[#F5C97A] shrink-0 mt-0.5"></i>
+                                <span>Integrated chat & scheduling</span>
+                            </li>
+                            <li class="flex items-start gap-2 text-gray-300">
+                                <i data-lucide="check-circle" class="h-5 w-5 text-[#F5C97A] shrink-0 mt-0.5"></i>
+                                <span>Application & CV review</span>
+                            </li>
+                            <li class="flex items-start gap-2 text-gray-300">
+                                <i data-lucide="check-circle" class="h-5 w-5 text-[#F5C97A] shrink-0 mt-0.5"></i>
+                                <span>Step-by-step visa guidance</span>
+                            </li>
+                            <li class="flex items-start gap-2 text-gray-300">
+                                <i data-lucide="check-circle" class="h-5 w-5 text-[#F5C97A] shrink-0 mt-0.5"></i>
+                                <span>Transparent mentor profiles</span>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Column 3 -->
+                    <div
+                        class="bg-gradient-to-b from-[#131A2A] to-[#0B0F19] p-8 rounded-[16px] border border-white/10 hover:-translate-y-2 transition-transform duration-300">
+                        <div
+                            class="w-14 h-14 rounded-full bg-green-500/10 flex items-center justify-center mb-6 border border-green-500/20">
+                            <i data-lucide="trending-up" class="h-7 w-7 text-green-400"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold mb-4">The Outcome</h4>
+                        <p class="text-gray-400 leading-relaxed mb-6">
+                            Students get real, actionable guidance from someone who has successfully done exactly what
+                            they are trying to do—not marketing fluff from agencies.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- How It Works Section -->
+        <section class="py-24 bg-[#0B0F19] border-t border-white/5" id="how-it-works">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-[#F5C97A] font-semibold tracking-wide uppercase text-sm mb-2">Process</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold">How It Works</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-8 relative">
+                    <!-- Connecting line for desktop -->
+                    <div
+                        class="hidden md:block absolute top-1/4 left-[15%] right-[15%] h-0.5 bg-gradient-to-r from-blue-500/20 via-[#F5C97A]/20 to-green-500/20 z-0">
+                    </div>
+
+                    <!-- Step 1 -->
+                    <div class="relative z-10 flex flex-col items-center text-center p-6">
+                        <div
+                            class="w-16 h-16 rounded-2xl bg-[#131A2A] border border-white/10 flex items-center justify-center mb-6 shadow-xl relative group">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity">
+                            </div>
+                            <i data-lucide="search" class="w-6 h-6 text-blue-400"></i>
+                            <div
+                                class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-[#0B0F19] border border-white/10 flex items-center justify-center text-sm font-bold text-gray-400">
+                                1</div>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Create Profile</h4>
+                        <p class="text-gray-400">Tell us about your background, goals, and target countries. We'll
+                            suggest the best pathways.</p>
+                    </div>
+
+                    <!-- Step 2 -->
+                    <div class="relative z-10 flex flex-col items-center text-center p-6">
+                        <div
+                            class="w-16 h-16 rounded-2xl bg-[#131A2A] border border-white/10 flex items-center justify-center mb-6 shadow-xl relative group">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity">
+                            </div>
+                            <i data-lucide="users" class="w-6 h-6 text-[#F5C97A]"></i>
+                            <div
+                                class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-[#0B0F19] border border-white/10 flex items-center justify-center text-sm font-bold text-gray-400">
+                                2</div>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Match With Mentor</h4>
+                        <p class="text-gray-400">Browse transparent profiles of verified Algerian students abroad and
+                            book your free intro session.</p>
+                    </div>
+
+                    <!-- Step 3 -->
+                    <div class="relative z-10 flex flex-col items-center text-center p-6">
+                        <div
+                            class="w-16 h-16 rounded-2xl bg-[#131A2A] border border-white/10 flex items-center justify-center mb-6 shadow-xl relative group">
+                            <div
+                                class="absolute inset-0 bg-gradient-to-tr from-white/5 to-transparent rounded-2xl opacity-0 group-hover:opacity-100 transition-opacity">
+                            </div>
+                            <i data-lucide="graduation-cap" class="w-6 h-6 text-green-400"></i>
+                            <div
+                                class="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-[#0B0F19] border border-white/10 flex items-center justify-center text-sm font-bold text-gray-400">
+                                3</div>
+                        </div>
+                        <h4 class="text-xl font-bold mb-3">Apply & Succeed</h4>
+                        <p class="text-gray-400">Work 1-on-1 with your mentor to perfect your application, secure
+                            admission, and get your visa.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Social Proof Section -->
+        <section class="py-24 bg-[#131A2A] relative" id="reviews">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <!-- Stats -->
+                <div class="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20 border-b border-white/5 pb-16">
+                    <div class="text-center">
+                        <div id="landing-stat-students" class="text-3xl md:text-4xl font-bold text-[#F5C97A] mb-2">--</div>
+                        <div class="text-sm md:text-base text-gray-400 font-medium">Students Guided</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="landing-stat-acceptance" class="text-3xl md:text-4xl font-bold text-[#F5C97A] mb-2">--</div>
+                        <div class="text-sm md:text-base text-gray-400 font-medium">Acceptance Rate</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="landing-stat-mentors" class="text-3xl md:text-4xl font-bold text-[#F5C97A] mb-2">--</div>
+                        <div class="text-sm md:text-base text-gray-400 font-medium">Verified Mentors</div>
+                    </div>
+                    <div class="text-center">
+                        <div id="landing-stat-rating" class="text-3xl md:text-4xl font-bold text-[#F5C97A] mb-2">--</div>
+                        <div class="text-sm md:text-base text-gray-400 font-medium">Average Rating</div>
+                    </div>
+                </div>
+
+                <!-- Testimonials -->
+                <div class="text-center mb-12">
+                    <h2 class="text-[#F5C97A] font-semibold tracking-wide uppercase text-sm mb-2">Testimonials</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold">Testimonials</h3>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <!-- Card 1 -->
+                    <div
+                        class="bg-[#0B0F19] p-8 rounded-[16px] border border-white/5 hover:border-white/10 transition-colors">
+                        <div class="flex gap-1 text-[#F5C97A] mb-4">
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                        </div>
+                        <p class="text-gray-300 mb-6 italic">"I was lost with the Campus France procedure. My mentor
+                            Anis reviewed my motivation letters and prepared me for the interview. I got accepted into
+                            Sorbonne University!"</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-gray-700 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1517841905240-472988babdf9?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                                    alt="Student" class="w-full h-full object-cover" />
+                            </div>
+                            <div>
+                                <h5 class="font-semibold">Sarah M.</h5>
+                                <p class="text-sm text-gray-400">Algiers → Paris, France</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 2 -->
+                    <div
+                        class="bg-gradient-to-br from-[#1A233A] to-[#0B0F19] p-8 rounded-[16px] border border-[#F5C97A]/30 transform md:-translate-y-4 shadow-xl">
+                        <div class="flex gap-1 text-[#F5C97A] mb-4">
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                        </div>
+                        <p class="text-white mb-6 font-medium text-lg">"Accepted in Germany in 7 months! The visa
+                            process was a nightmare until I found Abroadly. My mentor walked me through the blocked
+                            account and visa forms step-by-step."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-gray-700 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1539571696357-5a69c17a67c6?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                                    alt="Student" class="w-full h-full object-cover" />
+                            </div>
+                            <div>
+                                <h5 class="font-semibold">Yassine B.</h5>
+                                <p class="text-sm text-[#F5C97A]">Oran → Munich, Germany</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Card 3 -->
+                    <div
+                        class="bg-[#0B0F19] p-8 rounded-[16px] border border-white/5 hover:border-white/10 transition-colors">
+                        <div class="flex gap-1 text-[#F5C97A] mb-4">
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                            <i data-lucide="star" class="w-5 h-5 fill-[#F5C97A]"></i>
+                        </div>
+                        <p class="text-gray-300 mb-6 italic">"As a parent, I was worried about sending money to
+                            agencies. Abroadly's transparent platform let me speak with the mentor directly. Highly
+                            recommend for peace of mind."</p>
+                        <div class="flex items-center gap-4">
+                            <div class="w-12 h-12 rounded-full bg-gray-700 overflow-hidden">
+                                <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+                                    alt="Parent" class="w-full h-full object-cover" />
+                            </div>
+                            <div>
+                                <h5 class="font-semibold">Mr. Kader</h5>
+                                <p class="text-sm text-gray-400">Parent, Tizi Ouzou</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Advantages Section -->
+        <section class="py-24 bg-[#0B0F19] overflow-hidden">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-[#F5C97A] font-semibold tracking-wide uppercase text-sm mb-2">Why Choose Us</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold">Key Competitive Advantages</h3>
+                </div>
+
+                <div class="flex flex-col lg:flex-row items-center gap-12">
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-6 flex-1">
+                        <div class="bg-[#131A2A] p-6 rounded-[16px] border border-white/5">
+                            <i data-lucide="shield" class="w-8 h-8 text-[#F5C97A] mb-4"></i>
+                            <h4 class="text-lg font-semibold mb-2">Trust Architecture</h4>
+                            <p class="text-sm text-gray-400">Every mentor's student ID and university enrollment is
+                                strictly verified by our team before they join the platform.</p>
+                        </div>
+                        <div class="bg-[#131A2A] p-6 rounded-[16px] border border-white/5">
+                            <i data-lucide="award" class="w-8 h-8 text-blue-400 mb-4"></i>
+                            <h4 class="text-lg font-semibold mb-2">Zero-Commission</h4>
+                            <p class="text-sm text-gray-400">Unlike agencies, we don't take commissions from
+                                universities. You get unbiased advice tailored to YOUR goals.</p>
+                        </div>
+                        <div class="bg-[#131A2A] p-6 rounded-[16px] border border-white/5">
+                            <i data-lucide="map-pin" class="w-8 h-8 text-green-400 mb-4"></i>
+                            <h4 class="text-lg font-semibold mb-2">Algeria-First Focus</h4>
+                            <p class="text-sm text-gray-400">Built specifically for the Algerian context, handling local
+                                payment realities and specific visa requirements.</p>
+                        </div>
+                        <div class="bg-[#131A2A] p-6 rounded-[16px] border border-white/5">
+                            <i data-lucide="globe" class="w-8 h-8 text-purple-400 mb-4"></i>
+                            <h4 class="text-lg font-semibold mb-2">Scalable Network</h4>
+                            <p class="text-sm text-gray-400">Access to a wide marketplace of mentors across Europe,
+                                North America, and Asia, growing every day.</p>
+                        </div>
+                    </div>
+
+                    <div class="flex-1 w-full relative">
+                        <div
+                            class="absolute inset-0 bg-gradient-to-r from-[#F5C97A]/20 to-purple-500/20 rounded-[24px] blur-3xl">
+                        </div>
+                        <img src="https://images.unsplash.com/photo-1451187580459-43490279c0fa?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80"
+                            alt="Global Network"
+                            class="relative z-10 rounded-[24px] border border-white/10 shadow-2xl w-full object-cover aspect-square md:aspect-[4/3]" />
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- Payment Policy & Delivery Timelines Section -->
+        <section class="py-24 bg-[#0B0F19] border-t border-white/5" id="payment-policy">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+
+                <!-- Section Header -->
+                <div class="text-center mb-16">
+                    <h2 class="text-[#F5C97A] font-semibold tracking-wide uppercase text-sm mb-2">Transparency First</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold mb-4">Payment Policy &amp; Delivery Timelines</h3>
+                    <p class="text-gray-400 max-w-2xl mx-auto">Our flexible, secure payment system and clear delivery schedules ensure a smooth experience for both students and mentors.</p>
+                </div>
+
+                <!-- Two columns: Payment Policy | Delivery Timelines -->
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+
+                    <!-- ── Payment Policy Column ── -->
+                    <div class="flex flex-col gap-6">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 rounded-xl bg-[#F5C97A]/10 border border-[#F5C97A]/30 flex items-center justify-center">
+                                <i data-lucide="credit-card" class="w-5 h-5 text-[#F5C97A]"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold">Payment Policy</h4>
+                        </div>
+
+                        <!-- Card: Payment Methods -->
+                        <div class="bg-[#131A2A] rounded-[16px] border border-white/5 hover:border-[#F5C97A]/30 transition-colors p-6 flex gap-5">
+                            <div class="shrink-0 w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+                                <i data-lucide="wallet" class="w-6 h-6 text-blue-400"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2">Payment Methods</h5>
+                                <p class="text-gray-400 text-sm leading-relaxed">We support international bank cards <span class="text-white font-medium">Visa / Mastercard</span> and electronic platforms such as <span class="text-white font-medium">PayPal</span>, while continuously developing local payment solutions tailored for Algerian students.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Escrow / Guarantee -->
+                        <div class="bg-[#131A2A] rounded-[16px] border border-white/5 hover:border-[#F5C97A]/30 transition-colors p-6 flex gap-5">
+                            <div class="shrink-0 w-12 h-12 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center">
+                                <i data-lucide="shield-check" class="w-6 h-6 text-green-400"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2">Guarantee System (Escrow)</h5>
+                                <p class="text-gray-400 text-sm leading-relaxed">Your payment is held securely upon booking and is only released to the mentor <span class="text-white font-medium">after you confirm</span> that the service has been delivered — such as completing a mentoring session or receiving your reviewed documents.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Commissions -->
+                        <div class="bg-[#131A2A] rounded-[16px] border border-white/5 hover:border-[#F5C97A]/30 transition-colors p-6 flex gap-5">
+                            <div class="shrink-0 w-12 h-12 rounded-xl bg-[#F5C97A]/10 border border-[#F5C97A]/30 flex items-center justify-center">
+                                <i data-lucide="percent" class="w-6 h-6 text-[#F5C97A]"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2">Platform Commission</h5>
+                                <p class="text-gray-400 text-sm leading-relaxed">A small commission is deducted from each transaction to cover platform operations and maintenance. Mentors receive their <span class="text-white font-medium">full net fees</span> immediately after successfully completing the task.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ── Delivery Timelines Column ── -->
+                    <div class="flex flex-col gap-6">
+                        <div class="flex items-center gap-3 mb-2">
+                            <div class="w-10 h-10 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center">
+                                <i data-lucide="clock" class="w-5 h-5 text-purple-400"></i>
+                            </div>
+                            <h4 class="text-2xl font-bold">Delivery Timelines</h4>
+                        </div>
+
+                        <!-- Card: Counseling Sessions -->
+                        <div class="bg-[#131A2A] rounded-[16px] border border-white/5 hover:border-purple-500/30 transition-colors p-6 flex gap-5">
+                            <div class="shrink-0 w-12 h-12 rounded-xl bg-purple-500/10 border border-purple-500/20 flex items-center justify-center">
+                                <i data-lucide="video" class="w-6 h-6 text-purple-400"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2">Immediate Counseling Sessions</h5>
+                                <p class="text-gray-400 text-sm leading-relaxed">Sessions are scheduled based on mutual availability of the student and mentor. Most sessions take place within <span class="text-white font-medium">48 to 72 hours</span> from the date of booking.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Document Review -->
+                        <div class="bg-[#131A2A] rounded-[16px] border border-white/5 hover:border-blue-500/30 transition-colors p-6 flex gap-5">
+                            <div class="shrink-0 w-12 h-12 rounded-xl bg-blue-500/10 border border-blue-500/20 flex items-center justify-center">
+                                <i data-lucide="file-text" class="w-6 h-6 text-blue-400"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2">Document Review Services</h5>
+                                <p class="text-gray-400 text-sm leading-relaxed">Mentors deliver reviewed documents — motivation letters, CVs, and more — within <span class="text-white font-medium">3 to 5 business days</span>. An <span class="text-[#F5C97A] font-medium">Express Delivery</span> option is also available when needed.</p>
+                            </div>
+                        </div>
+
+                        <!-- Card: Technical Support -->
+                        <div class="bg-[#131A2A] rounded-[16px] border border-white/5 hover:border-green-500/30 transition-colors p-6 flex gap-5">
+                            <div class="shrink-0 w-12 h-12 rounded-xl bg-green-500/10 border border-green-500/20 flex items-center justify-center">
+                                <i data-lucide="headphones" class="w-6 h-6 text-green-400"></i>
+                            </div>
+                            <div>
+                                <h5 class="text-lg font-semibold mb-2">Technical Support</h5>
+                                <p class="text-gray-400 text-sm leading-relaxed">Our support team is committed to responding to all user inquiries and resolving technical issues within <span class="text-white font-medium">24 hours</span> to ensure seamless service continuity.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Summary Banner -->
+                <div class="mt-12 bg-gradient-to-r from-[#131A2A] via-[#1A233A] to-[#131A2A] border border-[#F5C97A]/20 rounded-[20px] p-8 flex flex-col md:flex-row items-center gap-6 text-center md:text-left">
+                    <div class="shrink-0 w-16 h-16 rounded-full bg-[#F5C97A]/10 border border-[#F5C97A]/30 flex items-center justify-center">
+                        <i data-lucide="lock" class="w-7 h-7 text-[#F5C97A]"></i>
+                    </div>
+                    <div class="flex-1">
+                        <h5 class="text-xl font-bold text-white mb-1">Your Money is Always Protected</h5>
+                        <p class="text-gray-400 text-sm leading-relaxed">Abroadly's escrow system ensures that funds are never transferred to the mentor until you confirm satisfaction — giving you complete peace of mind at every step.</p>
+                    </div>
+                    <a href="signup.html" class="shrink-0 bg-[#F5C97A] text-[#0B0F19] px-7 py-3 rounded-full font-semibold hover:bg-[#f3bc58] transition-all shadow-[0_0_15px_rgba(245,201,122,0.2)] hover:shadow-[0_0_25px_rgba(245,201,122,0.4)] transform hover:-translate-y-0.5 whitespace-nowrap">
+                        Get Started
+                    </a>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- Team Section -->
+        <section class="py-24 bg-[#131A2A] border-y border-white/5" id="team">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-16">
+                    <h2 class="text-[#F5C97A] font-semibold tracking-wide uppercase text-sm mb-2">Our People</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold">Meet the Designers</h3>
+                    <p class="text-gray-400 mt-4 max-w-2xl mx-auto">The brilliant minds behind Abroadly's digital experience.</p>
+                </div>
+
+                <div class="flex flex-wrap justify-center gap-8">
+                    <!-- Member 1 -->
+                    <div class="bg-[#0B0F19] rounded-[16px] w-64 overflow-hidden border border-[#F5C97A]/20 group hover:-translate-y-2 transition-transform duration-300 shadow-xl">
+                        <div class="p-8 text-center flex flex-col items-center justify-center h-full gap-4">
+                            <div class="w-16 h-16 rounded-full bg-[#F5C97A]/10 border border-[#F5C97A]/30 flex items-center justify-center">
+                                <i data-lucide="user" class="w-8 h-8 text-[#F5C97A]"></i>
+                            </div>
+                            <h4 class="text-xl font-bold">B. Mohamed</h4>
+                        </div>
+                    </div>
+                    <!-- Member 2 -->
+                    <div class="bg-[#0B0F19] rounded-[16px] w-64 overflow-hidden border border-[#F5C97A]/20 group hover:-translate-y-2 transition-transform duration-300 shadow-xl">
+                        <div class="p-8 text-center flex flex-col items-center justify-center h-full gap-4">
+                            <div class="w-16 h-16 rounded-full bg-[#F5C97A]/10 border border-[#F5C97A]/30 flex items-center justify-center">
+                                <i data-lucide="user" class="w-8 h-8 text-[#F5C97A]"></i>
+                            </div>
+                            <h4 class="text-xl font-bold">B. Hodeifa</h4>
+                        </div>
+                    </div>
+                    <!-- Member 3 -->
+                    <div class="bg-[#0B0F19] rounded-[16px] w-64 overflow-hidden border border-[#F5C97A]/20 group hover:-translate-y-2 transition-transform duration-300 shadow-xl">
+                        <div class="p-8 text-center flex flex-col items-center justify-center h-full gap-4">
+                            <div class="w-16 h-16 rounded-full bg-[#F5C97A]/10 border border-[#F5C97A]/30 flex items-center justify-center">
+                                <i data-lucide="user" class="w-8 h-8 text-[#F5C97A]"></i>
+                            </div>
+                            <h4 class="text-xl font-bold">L. Mohamed Abdeljalil</h4>
+                        </div>
+                    </div>
+                    <!-- Member 4 -->
+                    <div class="bg-[#0B0F19] rounded-[16px] w-64 overflow-hidden border border-[#F5C97A]/20 group hover:-translate-y-2 transition-transform duration-300 shadow-xl">
+                        <div class="p-8 text-center flex flex-col items-center justify-center h-full gap-4">
+                            <div class="w-16 h-16 rounded-full bg-[#F5C97A]/10 border border-[#F5C97A]/30 flex items-center justify-center">
+                                <i data-lucide="user" class="w-8 h-8 text-[#F5C97A]"></i>
+                            </div>
+                            <h4 class="text-xl font-bold">B. Zineddine</h4>
+                        </div>
+                    </div>
+                    <!-- Member 5 -->
+                    <div class="bg-[#0B0F19] rounded-[16px] w-64 overflow-hidden border border-[#F5C97A]/20 group hover:-translate-y-2 transition-transform duration-300 shadow-xl">
+                        <div class="p-8 text-center flex flex-col items-center justify-center h-full gap-4">
+                            <div class="w-16 h-16 rounded-full bg-[#F5C97A]/10 border border-[#F5C97A]/30 flex items-center justify-center">
+                                <i data-lucide="user" class="w-8 h-8 text-[#F5C97A]"></i>
+                            </div>
+                            <h4 class="text-xl font-bold">B. Abdelghani</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- FAQ Section -->
+        <section class="py-24 bg-[#0B0F19]" id="faq">
+            <div class="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
+                <div class="text-center mb-12">
+                    <h2 class="text-[#F5C97A] font-semibold tracking-wide uppercase text-sm mb-2">Answers</h2>
+                    <h3 class="text-3xl md:text-4xl font-bold">Frequently Asked Questions</h3>
+                </div>
+
+                <div class="space-y-4" id="faq-container">
+
+                    <!-- FAQ 1 -->
+                    <div class="bg-[#131A2A] border border-white/10 rounded-[16px] overflow-hidden">
+                        <button
+                            class="faq-btn w-full px-6 py-5 flex justify-between items-center text-left hover:bg-white/5 transition-colors"
+                            data-target="faq-1">
+                            <span class="font-semibold text-lg">Are the mentors actually verified?</span>
+                            <i data-lucide="chevron-up" class="faq-icon w-5 h-5 text-[#F5C97A]"></i>
+                        </button>
+                        <div id="faq-1" class="faq-content open px-6">
+                            <p class="text-gray-400 pb-5 pt-2 border-t border-white/5">Yes. Every mentor must provide
+                                their official university enrollment certificate, student ID, and visa documentation
+                                before they are allowed to host sessions on our platform.</p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 2 -->
+                    <div class="bg-[#131A2A] border border-white/10 rounded-[16px] overflow-hidden">
+                        <button
+                            class="faq-btn w-full px-6 py-5 flex justify-between items-center text-left hover:bg-white/5 transition-colors"
+                            data-target="faq-2">
+                            <span class="font-semibold text-lg">Which countries do you support?</span>
+                            <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-gray-400"></i>
+                        </button>
+                        <div id="faq-2" class="faq-content px-6">
+                            <p class="text-gray-400 pb-5 pt-2 border-t border-white/5">We currently have mentors in
+                                France, Germany, Canada, USA, UK, Spain, Italy, and Turkey. We are constantly expanding
+                                our network.</p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 3 -->
+                    <div class="bg-[#131A2A] border border-white/10 rounded-[16px] overflow-hidden">
+                        <button
+                            class="faq-btn w-full px-6 py-5 flex justify-between items-center text-left hover:bg-white/5 transition-colors"
+                            data-target="faq-3">
+                            <span class="font-semibold text-lg">Do you guarantee university acceptance?</span>
+                            <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-gray-400"></i>
+                        </button>
+                        <div id="faq-3" class="faq-content px-6">
+                            <p class="text-gray-400 pb-5 pt-2 border-t border-white/5">No honest platform can guarantee
+                                acceptance. However, by working with someone who successfully navigated the process,
+                                your chances of acceptance drastically increase compared to applying alone.</p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 4 -->
+                    <div class="bg-[#131A2A] border border-white/10 rounded-[16px] overflow-hidden">
+                        <button
+                            class="faq-btn w-full px-6 py-5 flex justify-between items-center text-left hover:bg-white/5 transition-colors"
+                            data-target="faq-4">
+                            <span class="font-semibold text-lg">Can parents monitor the process?</span>
+                            <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-gray-400"></i>
+                        </button>
+                        <div id="faq-4" class="faq-content px-6">
+                            <p class="text-gray-400 pb-5 pt-2 border-t border-white/5">Absolutely. Parents can create
+                                linked accounts to view session notes, application progress, and communicate directly
+                                with mentors.</p>
+                        </div>
+                    </div>
+
+                    <!-- FAQ 5 -->
+                    <div class="bg-[#131A2A] border border-white/10 rounded-[16px] overflow-hidden">
+                        <button
+                            class="faq-btn w-full px-6 py-5 flex justify-between items-center text-left hover:bg-white/5 transition-colors"
+                            data-target="faq-5">
+                            <span class="font-semibold text-lg">How long does the whole process take?</span>
+                            <i data-lucide="chevron-down" class="faq-icon w-5 h-5 text-gray-400"></i>
+                        </button>
+                        <div id="faq-5" class="faq-content px-6">
+                            <p class="text-gray-400 pb-5 pt-2 border-t border-white/5">It depends on the country and
+                                university, but typically it takes 4 to 8 months from profile creation to securing a
+                                visa. We recommend starting early!</p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </section>
+
+        <!-- CTA Section -->
+        <section class="py-24 relative overflow-hidden">
+            <!-- Background with glowing effect -->
+            <div class="absolute inset-0 bg-[#131A2A]"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-transparent to-[#0B0F19]"></div>
+            <div
+                class="gradient-ribbon top-1/2 left-1/2 w-[800px] h-[400px] bg-gradient-to-r from-blue-600 via-[#F5C97A] to-purple-600 rounded-[100%] transform -translate-x-1/2 -translate-y-1/2 opacity-20">
+            </div>
+
+            <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center">
+                <h2 class="text-4xl md:text-5xl font-bold mb-6">Your Future Starts Here</h2>
+                <p class="text-xl text-gray-300 mb-10 max-w-2xl mx-auto">
+                    Don't let confusing paperwork or bad advice stop you from achieving your dreams. Match with a mentor
+                    today.
+                </p>
+                <a href="signup.html" id="footer-primary-cta"
+                    class="inline-block bg-[#F5C97A] text-[#0B0F19] px-10 py-5 rounded-full font-bold text-lg hover:bg-[#f3bc58] transition-all shadow-[0_0_25px_rgba(245,201,122,0.4)] hover:shadow-[0_0_40px_rgba(245,201,122,0.6)] transform hover:-translate-y-1">
+                    Start Your Application Now
+                </a>
+                <p class="mt-6 text-sm text-gray-400 flex items-center justify-center gap-2">
+                    <i data-lucide="shield" class="w-4 h-4"></i> 100% Secure & Verified Platform
+                </p>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-[#0B0F19] border-t border-white/10 pt-16 pb-8 md:pb-16">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-12 mb-12">
+
+                <div>
+                    <div class="flex items-center gap-2 mb-4">
+                        <i data-lucide="globe" class="h-6 w-6 text-[#F5C97A]"></i>
+                        <span class="text-xl font-bold tracking-tight text-white">Abroadly</span>
+                    </div>
+                    <p class="text-[#F5C97A] font-semibold mb-3">بسم الله الرحمن الرحيم</p>
+                    <p class="text-gray-400 text-sm leading-relaxed mb-6 max-w-sm">
+                        A mentoring platform dedicated to Algerian students, connecting you with reliable guidance and clear steps from the first idea to your destination.
+                    </p>
+
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-6">Quick Links</h4>
+                    <ul class="space-y-3">
+                        <li><a href="#top" class="text-gray-400 hover:text-[#F5C97A] text-sm transition-colors">Home</a></li>
+                        <li><a href="#how-it-works" class="text-gray-400 hover:text-[#F5C97A] text-sm transition-colors">How it Works</a></li>
+                        <li><a href="mentors.html" class="text-gray-400 hover:text-[#F5C97A] text-sm transition-colors">Mentors</a></li>
+                        <li><a href="support.html" class="text-gray-400 hover:text-[#F5C97A] text-sm transition-colors">Contact Support</a></li>
+                    </ul>
+                </div>
+
+                <div>
+                    <h4 class="text-white font-semibold mb-6">Contact</h4>
+                    <ul class="space-y-3">
+                        <li class="flex items-center gap-3 text-sm text-gray-400">
+                            <i data-lucide="message-circle" class="w-4 h-4 text-[#F5C97A]"></i>
+                            <a href="mailto:Mohammedgamer761@gmail.com" class="hover:text-[#F5C97A] transition-colors">Mohammedgamer761@gmail.com</a>
+                        </li>
+                        <li class="flex items-center gap-3 text-sm text-gray-400">
+                            <i data-lucide="map-pin" class="w-4 h-4 text-[#F5C97A]"></i>
+                            University of Relizane Ahmed Zabana, Relizane, Algeria
+                        </li>
+                    </ul>
+                </div>
+
+            </div>
+
+            <div class="pt-8 border-t border-white/10 flex flex-col md:flex-row justify-between items-center gap-4">
+                <p class="text-gray-500 text-sm">© <span id="year"></span> Abroadly. All rights reserved.</p>
+                <p class="text-gray-500 text-sm">Made with care for Algerian students.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Sticky Mobile CTA -->
+    <div
+        class="md:hidden fixed bottom-0 left-0 w-full p-4 bg-[#0B0F19]/90 backdrop-blur-lg border-t border-white/10 z-50">
+        <a href="signup.html" id="sticky-primary-cta"
+            class="w-full bg-[#F5C97A] text-[#0B0F19] py-3.5 rounded-full font-bold text-base shadow-[0_0_15px_rgba(245,201,122,0.3)] block text-center">
+            Get Free Assessment
+        </a>
+    </div>
+
+    <!-- Scripts -->
+    <script src="shared-auth.js"></script>
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Update Copyright Year
+        document.getElementById('year').textContent = new Date().getFullYear();
+
+        // Mobile Menu Toggle
+        const menuBtn = document.getElementById('mobile-menu-btn');
+        const mobileMenu = document.getElementById('mobile-menu');
+        const iconOpen = document.getElementById('menu-icon-open');
+        const iconClose = document.getElementById('menu-icon-close');
+        const mobileLinks = document.querySelectorAll('.mobile-link');
+
+        function toggleMenu() {
+            mobileMenu.classList.toggle('hidden');
+            iconOpen.classList.toggle('hidden');
+            iconClose.classList.toggle('hidden');
+        }
+
+        menuBtn.addEventListener('click', toggleMenu);
+
+        // Close menu when clicking a link
+        mobileLinks.forEach(link => {
+            link.addEventListener('click', () => {
+                if (!mobileMenu.classList.contains('hidden')) {
+                    toggleMenu();
+                }
+            });
+        });
+
+        function setPrimaryCta(target, href, text) {
+            if (!target) return;
+            target.href = href;
+            target.innerHTML = text;
+        }
+
+        function renderLandingAuthActions(user) {
+            const desktop = document.getElementById('landing-auth-actions');
+            const mobile = document.getElementById('landing-mobile-auth-actions');
+            const heroCta = document.getElementById('hero-primary-cta');
+            const footerCta = document.getElementById('footer-primary-cta');
+            const stickyCta = document.getElementById('sticky-primary-cta');
+
+            if (user) {
+                const dashboardPath = AbroadlyAuth.getDashboardPath(user.role);
+                const avatar = user.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name || 'User')}&background=random&color=fff&size=150`;
+                if (desktop) {
+                    desktop.innerHTML = `
+                        <div class="flex items-center gap-3">
+                            <a href="${dashboardPath}" class="flex items-center gap-2 px-3 py-2 rounded-full bg-white/5 border border-white/10">
+                                <img src="${avatar}" alt="${user.name || 'User'}" class="w-8 h-8 rounded-full object-cover border border-white/10">
+                                <span class="text-sm font-semibold text-white max-w-[140px] truncate">${user.name || 'Account'}</span>
+                            </a>
+                            <a href="${dashboardPath}" class="bg-[#F5C97A] text-[#0B0F19] px-6 py-2.5 rounded-full font-semibold hover:bg-[#f3bc58] transition-all transform hover:-translate-y-0.5 shadow-[0_0_15px_rgba(245,201,122,0.2)]">
+                                Dashboard
+                            </a>
+                        </div>`;
+                }
+                if (mobile) {
+                    mobile.innerHTML = `
+                        <div class="space-y-3">
+                            <a href="${dashboardPath}" class="flex items-center gap-3 px-3 py-3 rounded-2xl bg-white/5 border border-white/10">
+                                <img src="${avatar}" alt="${user.name || 'User'}" class="w-10 h-10 rounded-full object-cover border border-white/10">
+                                <div class="min-w-0">
+                                    <div class="text-sm font-semibold text-white truncate">${user.name || 'Account'}</div>
+                                    <div class="text-xs text-gray-400 truncate">${user.email || ''}</div>
+                                </div>
+                            </a>
+                            <a href="${dashboardPath}" class="w-full bg-[#F5C97A] text-[#0B0F19] px-6 py-3 rounded-full font-semibold text-center block">
+                                Open Dashboard
+                            </a>
+                        </div>`;
+                }
+                setPrimaryCta(heroCta, dashboardPath, 'Go to Dashboard <i data-lucide="arrow-right" class="h-5 w-5"></i>');
+                setPrimaryCta(footerCta, dashboardPath, 'Open Your Dashboard');
+                setPrimaryCta(stickyCta, dashboardPath, 'Open Dashboard');
+            } else {
+                if (desktop) {
+                    desktop.innerHTML = `
+                        <a href="signup.html" class="bg-[#F5C97A] text-[#0B0F19] px-6 py-2.5 rounded-full font-semibold hover:bg-[#f3bc58] transition-all transform hover:-translate-y-0.5 shadow-[0_0_15px_rgba(245,201,122,0.2)]">
+                            Get Started
+                        </a>`;
+                }
+                if (mobile) {
+                    mobile.innerHTML = `
+                        <a href="signup.html" class="w-full bg-[#F5C97A] text-[#0B0F19] px-6 py-3 rounded-full font-semibold text-center block">
+                            Get Started
+                        </a>`;
+                }
+                setPrimaryCta(heroCta, 'signup.html', 'Get Free Assessment <i data-lucide="arrow-right" class="h-5 w-5"></i>');
+                setPrimaryCta(footerCta, 'signup.html', 'Start Your Application Now');
+                setPrimaryCta(stickyCta, 'signup.html', 'Get Free Assessment');
+            }
+
+            lucide.createIcons();
+        }
+
+        AbroadlyAuth.ensureSession().then((session) => {
+            renderLandingAuthActions(session?.user || null);
+        });
+
+        async function loadLandingStats() {
+            try {
+                const response = await fetch('/api/landing/stats');
+                if (!response.ok) throw new Error('stats_unavailable');
+                const stats = await response.json();
+
+                const setText = (id, value) => {
+                    const node = document.getElementById(id);
+                    if (node) node.textContent = value;
+                };
+
+                setText('landing-stat-students', Number(stats.studentsGuided || 0).toLocaleString());
+                setText('landing-stat-acceptance', stats.acceptanceRate == null ? 'No data' : `${stats.acceptanceRate}%`);
+                setText('landing-stat-mentors', Number(stats.verifiedMentors || 0).toLocaleString());
+                setText('landing-stat-rating', stats.averageRating == null ? 'No ratings' : `${Number(stats.averageRating).toFixed(1)}/5`);
+            } catch (error) {
+                ['landing-stat-students', 'landing-stat-acceptance', 'landing-stat-mentors', 'landing-stat-rating'].forEach((id) => {
+                    const node = document.getElementById(id);
+                    if (node) node.textContent = 'Unavailable';
+                });
+            }
+        }
+
+        loadLandingStats();
+        setInterval(loadLandingStats, 30000);
+
+        // FAQ Accordion Logic
+        const faqButtons = document.querySelectorAll('.faq-btn');
+
+        faqButtons.forEach(btn => {
+            btn.addEventListener('click', function () {
+                const targetId = this.getAttribute('data-target');
+                const targetContent = document.getElementById(targetId);
+                const currentIcon = this.querySelector('.faq-icon');
+
+                const isOpen = targetContent.classList.contains('open');
+
+                // Close all FAQs first
+                document.querySelectorAll('.faq-content').forEach(content => {
+                    content.classList.remove('open');
+                });
+
+                // Reset all icons to chevron-down and gray color
+                document.querySelectorAll('.faq-icon').forEach(icon => {
+                    icon.setAttribute('data-lucide', 'chevron-down');
+                    icon.classList.remove('text-[#F5C97A]');
+                    icon.classList.add('text-gray-400');
+                });
+
+                // If it was not open, open it
+                if (!isOpen) {
+                    targetContent.classList.add('open');
+                    currentIcon.setAttribute('data-lucide', 'chevron-up');
+                    currentIcon.classList.remove('text-gray-400');
+                    currentIcon.classList.add('text-[#F5C97A]');
+                }
+
+                // Re-render the icons so the changes reflect
+                lucide.createIcons();
+            });
+        });
+        // Watch Explainer modal
+        const watchBtn = document.getElementById('watch-explainer-btn');
+        if (watchBtn) {
+            watchBtn.addEventListener('click', () => {
+                const modal = `
+                    <div id="explainer-modal" onclick="if(event.target===this)this.remove();" style="position:fixed;inset:0;z-index:1000;background:rgba(0,0,0,0.9);display:flex;align-items:center;justify-content:center;padding:1rem;">
+                        <div style="background:#131A2A;border:1px solid rgba(255,255,255,0.1);border-radius:20px;overflow:hidden;max-width:700px;width:100%;position:relative;">
+                            <button onclick="document.getElementById('explainer-modal').remove();" style="position:absolute;top:12px;right:12px;z-index:10;background:rgba(0,0,0,0.5);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;font-size:18px;display:flex;align-items:center;justify-content:center;">✕</button>
+                            <div style="background:linear-gradient(135deg,#1A233A,#0B0F19);padding:3rem;text-align:center;">
+                                <div style="font-size:4rem;margin-bottom:1rem;">🎓</div>
+                                <h3 style="font-size:1.25rem;font-weight:700;color:white;margin-bottom:0.5rem;">Abroadly — How It Works</h3>
+                                <p style="color:#9ca3af;font-size:0.9rem;margin-bottom:1.5rem;">Connect with verified Algerian mentors studying abroad. Free intro session. Book in minutes.</p>
+                                <div style="display:flex;gap:0.75rem;justify-content:center;flex-wrap:wrap;">
+                                    <a href="signup.html" style="padding:0.65rem 1.5rem;background:#F5C97A;border:none;border-radius:50px;color:#0B0F19;font-weight:700;text-decoration:none;font-size:0.9rem;">Get Started Free →</a>
+                                    <a href="mentors.html" style="padding:0.65rem 1.5rem;background:rgba(255,255,255,0.1);border:1px solid rgba(255,255,255,0.15);border-radius:50px;color:white;font-weight:600;text-decoration:none;font-size:0.9rem;">Browse Mentors</a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>`;
+                document.body.insertAdjacentHTML('beforeend', modal);
+            });
+        }
+
+    </script>
+</body>
+
+</html>

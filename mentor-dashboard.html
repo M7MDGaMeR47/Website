@@ -1,0 +1,2558 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abroadly | Dashboard</title>
+
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <!-- Custom CSS -->
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #0B0F19;
+            color: #ffffff;
+            margin: 0;
+            padding: 0;
+            overflow-x: hidden;
+        }
+
+        ::selection { background-color: rgba(245, 201, 122, 0.3); }
+        input[type="checkbox"] { accent-color: #F5C97A; }
+
+        /* Ambient Glow Background */
+        .ambient-glow-top {
+            position: fixed;
+            top: -150px; right: -150px;
+            width: 500px; height: 500px;
+            background: radial-gradient(circle, rgba(245,201,122,0.06) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+            animation: glow-pulse 6s ease-in-out infinite;
+        }
+        .ambient-glow-bottom {
+            position: fixed;
+            bottom: -150px; left: -100px;
+            width: 400px; height: 400px;
+            background: radial-gradient(circle, rgba(139,92,246,0.05) 0%, transparent 70%);
+            pointer-events: none; z-index: 0;
+        }
+        @keyframes glow-pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+
+        /* Glass Panel */
+        .glass-panel {
+            background: rgba(19, 26, 42, 0.85);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        /* Sidebar */
+        .sidebar-item { transition: all 0.2s ease; border-right: 3px solid transparent; }
+        .sidebar-item:hover { background-color: rgba(255, 255, 255, 0.05); border-radius: 12px; }
+        .sidebar-item.active {
+            background-color: rgba(245, 201, 122, 0.12);
+            color: #F5C97A;
+            border-right: 3px solid #F5C97A;
+            border-radius: 12px;
+        }
+
+        .tab-active { color: #F5C97A; border-bottom: 2px solid #F5C97A; }
+
+        /* Card Hover */
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 40px rgba(245, 201, 122, 0.08);
+            border-color: rgba(245, 201, 122, 0.25) !important;
+        }
+
+        .mentor-card { transition: all 0.3s ease; }
+        .mentor-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(245, 201, 122, 0.08);
+        }
+
+        /* Impact Cards Gradient */
+        .impact-card {
+            background: linear-gradient(135deg, #1A233A 0%, #131A2A 100%);
+            border: 1px solid rgba(245,201,122,0.1);
+            transition: all 0.3s ease;
+        }
+        .impact-card:hover {
+            border-color: rgba(245,201,122,0.3);
+            box-shadow: 0 8px 30px rgba(245,201,122,0.08);
+            transform: translateY(-2px);
+        }
+
+        /* Gold Gradient Button */
+        .btn-gold {
+            background: linear-gradient(135deg, #F5C97A 0%, #e8b55a 100%);
+            color: #0B0F19;
+            font-weight: 700;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 20px rgba(245,201,122,0.2);
+        }
+        .btn-gold:hover {
+            box-shadow: 0 6px 25px rgba(245,201,122,0.35);
+            transform: translateY(-1px);
+        }
+
+        .fade-in { animation: fadeIn 0.35s ease; }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .skeleton {
+            background: linear-gradient(90deg, #131A2A 25%, #1f2937 50%, #131A2A 75%);
+            background-size: 200% 100%;
+            animation: loading 1.5s infinite;
+        }
+        @keyframes loading {
+            0% { background-position: 200% 0; }
+            100% { background-position: -200% 0; }
+        }
+
+        .scrollbar-hide::-webkit-scrollbar { display: none; }
+        .scrollbar-hide { -ms-overflow-style: none; scrollbar-width: none; }
+
+        ::-webkit-scrollbar { width: 5px; height: 5px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(255,255,255,0.18); }
+
+        .custom-scroll::-webkit-scrollbar { width: 4px; }
+        .custom-scroll::-webkit-scrollbar-track { background: rgba(19,26,42,0.5); }
+        .custom-scroll::-webkit-scrollbar-thumb { background: rgba(245,201,122,0.3); border-radius: 10px; }
+        .custom-scroll::-webkit-scrollbar-thumb:hover { background: rgba(245,201,122,0.5); }
+
+        button, .btn, .chip, .sidebar-item, .mentor-card, .card-hover {
+            transition: transform 0.1s ease, background-color 0.2s ease, box-shadow 0.2s ease,
+                        border-color 0.2s ease, color 0.2s ease;
+        }
+        button:active, .btn:active, .chip:active, .sidebar-item:active { transform: scale(0.96) !important; }
+
+        /* Toast */
+        .toast {
+            position: fixed; bottom: 24px; left: 50%;
+            transform: translateX(-50%) translateY(100px);
+            opacity: 0;
+            transition: all 0.4s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+            z-index: 9999; pointer-events: none;
+        }
+        .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+        /* Notification badge pulse */
+        @keyframes badge-pulse {
+            0%, 100% { box-shadow: 0 0 0 0 rgba(245,201,122,0.5); }
+            50% { box-shadow: 0 0 0 6px rgba(245,201,122,0); }
+        }
+        .badge-pulse { animation: badge-pulse 2s infinite; }
+
+        /* Price control slider */
+        input[type=range] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%; height: 4px;
+            background: linear-gradient(to right, #F5C97A, #e8b55a);
+            border-radius: 4px; outline: none;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px; height: 18px;
+            background: #F5C97A;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 8px rgba(245,201,122,0.5);
+        }
+    </style>
+</head>
+
+<body class="min-h-screen antialiased selection:bg-[#F5C97A]/30" data-dashboard-role="mentor">
+
+    <!-- Ambient Background Glows -->
+    <div class="ambient-glow-top"></div>
+    <div class="ambient-glow-bottom"></div>
+
+    <div id="dashboard-view" class="hidden h-screen bg-[#0B0F19] w-full overflow-hidden text-white relative">
+        <!-- App Container -->
+        <div class="flex h-full w-full">
+
+            <!-- Left Sidebar -->
+            <aside class="w-64 glass-panel flex flex-col fixed h-full z-20">
+                <!-- Logo -->
+                <div class="p-6 flex items-center gap-3 cursor-pointer" onclick="logout()">
+                    <div class="w-10 h-10 bg-[#F5C97A]/10 rounded-xl flex items-center justify-center">
+                        <i data-lucide="globe" class="w-6 h-6 text-[#F5C97A]"></i>
+                    </div>
+                    <span class="text-xl font-bold text-white">Abroadly</span>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="flex-1 px-4 space-y-1 overflow-y-auto custom-scroll">
+                    <button onclick="showPage('home')" id="nav-home"
+                        class="sidebar-item active w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="home" class="w-5 h-5"></i>
+                        Home
+                    </button>
+                    <button onclick="showPage('explore')" id="nav-explore"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="compass" class="w-5 h-5"></i>
+                        Explore
+                    </button>
+                    <button onclick="showPage('messages')" id="nav-messages"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="message-square" class="w-5 h-5"></i>
+                        Messages
+                        <span id="nav-msg-unread" class="ml-auto hidden bg-[#F5C97A] text-[#0B0F19] text-[10px] font-bold px-1.5 py-0.5 rounded min-w-[1.25rem] text-center">0</span>
+                    </button>
+                    <button onclick="showPage('bookings')" id="nav-bookings"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="clock" class="w-5 h-5"></i>
+                        Bookings
+                    </button>
+                    <button onclick="showPage('calendar')" id="nav-calendar"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="calendar" class="w-5 h-5"></i>
+                        Calendar
+                    </button>
+                    <button onclick="showPage('settings')" id="nav-settings"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400">
+                        <i data-lucide="settings" class="w-5 h-5"></i>
+                        Session pricing
+                    </button>
+                    <button onclick="toggleMoreMenu()"
+                        class="sidebar-item w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium text-gray-400 relative">
+                        <i data-lucide="more-horizontal" class="w-5 h-5"></i>
+                        More
+                    </button>
+                    <div id="more-menu"
+                        class="hidden ml-8 mt-2 space-y-1 bg-[#0B0F19] border border-white/5 rounded-lg p-2">
+                        <button onclick="showPage('earnings')"
+                            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-400 hover:bg-white/5 hover:text-white transition-colors">
+                            <i data-lucide="wallet" class="w-4 h-4"></i>
+                            Earnings
+                        </button>
+                        <div class="border-t border-white/10 my-1"></div>
+                        <button onclick="logout()"
+                            class="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-red-400 hover:bg-red-500/10 hover:text-red-300 transition-colors">
+                            <i data-lucide="log-out" class="w-4 h-4"></i>
+                            Log Out
+                        </button>
+                    </div>
+                </nav>
+
+                <!-- User Profile -->
+                <div class="p-4 border-t border-white/5 relative">
+                    <div class="flex items-center gap-3 hover:bg-white/5 p-2 rounded-lg transition-colors group">
+                        <!-- Avatar Wrapper with Edit Overlay -->
+                        <div class="relative w-10 h-10 rounded-full cursor-pointer overflow-hidden border border-white/10 flex-shrink-0"
+                            onclick="document.getElementById('edit-avatar-input').click()" title="Edit Photo">
+                            <img id="sidebar-avatar"
+                                src="https://ui-avatars.com/api/?name=User&background=random&color=fff&size=150"
+                                class="w-full h-full object-cover" alt="Profile">
+                            <div
+                                class="absolute inset-0 bg-black/50 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                                <i data-lucide="camera" class="w-4 h-4 text-white"></i>
+                            </div>
+                        </div>
+                        <input type="file" id="edit-avatar-input" class="hidden"
+                            accept="image/png, image/jpeg, image/webp" onchange="handleEditAvatar(event)">
+
+                        <div class="flex-1 min-w-0">
+                            <p id="sidebar-name" class="text-sm font-semibold text-white truncate">Loading...</p>
+                            <p id="sidebar-role" class="text-xs text-[#F5C97A] font-medium capitalize">User</p>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Main Content Area -->
+            <main class="flex-1 ml-64 overflow-y-auto custom-scroll">
+
+                <!-- Top Header -->
+                <header class="sticky top-0 z-10 bg-[#0B0F19]/80 backdrop-blur-md border-b border-white/5 px-8 py-4">
+                    <div class="flex items-center justify-between">
+                        <div class="flex items-center gap-4 flex-1">
+                            <div class="relative max-w-md w-full">
+                                <i data-lucide="search"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                                <input type="text" placeholder="Search mentors, students, or topics..."
+                                    class="w-full pl-10 pr-4 py-2.5 bg-[#131A2A] border border-white/10 rounded-full text-white placeholder-gray-500 text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20 focus:border-[#F5C97A]/50 transition-all">
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4">
+                            <button id="header-notifications-btn" onclick="showPage('notifications')"
+                                class="relative p-2 text-gray-400 hover:bg-white/10 hover:text-white rounded-full transition-colors cursor-pointer">
+                                <i data-lucide="bell" class="w-6 h-6"></i>
+                                <span id="header-notif-unread-dot"
+                                    class="absolute top-1 right-1 w-2.5 h-2.5 bg-[#F5C97A] rounded-full border-2 border-[#0B0F19]"></span>
+                            </button>
+                            <button
+                                class="flex items-center gap-2 px-4 py-2 bg-[#F5C97A] hover:bg-[#f3bc58] text-[#0B0F19] rounded-full text-sm font-bold transition-colors">
+                                <i data-lucide="plus" class="w-4 h-4"></i>
+                                Book Session
+                            </button>
+                        </div>
+                    </div>
+                </header>
+
+                <!-- Page Content Container -->
+                <div class="p-8 max-w-7xl mx-auto">
+
+                    <div id="page-home" class="page-content fade-in max-w-2xl">
+                        <h1 class="text-2xl font-bold text-white mb-2">Mentor workspace</h1>
+                        <p class="text-gray-400 text-sm mb-8">Handle 1:1 booking requests, reply to students, and keep your public session price up to date.</p>
+                        <div class="flex flex-wrap gap-3">
+                            <button type="button" onclick="showPage('bookings'); if(typeof switchBookingTab==='function') switchBookingTab('pending');" class="px-5 py-2.5 btn-gold rounded-xl text-sm font-bold">Review pending</button>
+                            <button type="button" onclick="showPage('messages'); if(typeof loadChatContacts==='function') loadChatContacts();" class="px-5 py-2.5 bg-white/10 border border-white/15 rounded-xl text-sm font-semibold text-white hover:bg-white/15">Open messages</button>
+                            <button type="button" onclick="showPage('settings'); if(typeof initMentorSettings==='function') initMentorSettings();" class="px-5 py-2.5 bg-white/10 border border-white/15 rounded-xl text-sm font-semibold text-white hover:bg-white/15">Session price &amp; groups</button>
+                        </div>
+                    </div>
+
+                    <!-- EXPLORE PAGE -->
+                    <div id="page-explore" class="page-content hidden fade-in">
+                        <!-- Tabs -->
+                        <div class="flex items-center gap-6 mb-6 border-b border-white/10">
+                            <button class="pb-3 text-lg font-semibold tab-active">Mentors</button>
+                            <button
+                                class="pb-3 text-lg font-semibold text-gray-500 hover:text-white transition-colors">Group
+                                Sessions</button>
+                        </div>
+
+                        <!-- Custom Filters -->
+                        <div class="flex flex-wrap items-center gap-4 mb-6">
+                            <!-- Country Filter -->
+                            <div class="relative min-w-[150px]">
+                                <select id="filter-country" onchange="fetchDashboardMentors()"
+                                    class="w-full appearance-none px-4 py-2.5 bg-[#131A2A] text-white border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20 cursor-pointer">
+                                    <option value="">All Countries</option>
+                                    <option value="UK">UK</option>
+                                    <option value="USA">USA</option>
+                                    <option value="Canada">Canada</option>
+                                    <option value="France">France</option>
+                                    <option value="Germany">Germany</option>
+                                </select>
+                                <i data-lucide="chevron-down"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"></i>
+                            </div>
+
+                            <!-- Specialty Filter -->
+                            <div class="relative min-w-[180px]">
+                                <select id="filter-specialty" onchange="fetchDashboardMentors()"
+                                    class="w-full appearance-none px-4 py-2.5 bg-[#131A2A] text-white border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20 cursor-pointer">
+                                    <option value="">All Specialties</option>
+                                    <option value="Computer Science">Computer Science</option>
+                                    <option value="Engineering">Engineering</option>
+                                    <option value="Business">Business</option>
+                                    <option value="Medicine">Medicine</option>
+                                </select>
+                                <i data-lucide="chevron-down"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"></i>
+                            </div>
+
+                            <!-- Language Filter -->
+                            <div class="relative min-w-[150px]">
+                                <select id="filter-language" onchange="fetchDashboardMentors()"
+                                    class="w-full appearance-none px-4 py-2.5 bg-[#131A2A] text-white border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20 cursor-pointer">
+                                    <option value="">All Languages</option>
+                                    <option value="English">English</option>
+                                    <option value="French">French</option>
+                                    <option value="Arabic">Arabic</option>
+                                    <option value="German">German</option>
+                                </select>
+                                <i data-lucide="chevron-down"
+                                    class="absolute right-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500 pointer-events-none"></i>
+                            </div>
+
+                            <!-- Search -->
+                            <div class="relative flex-1 max-w-sm ml-auto">
+                                <i data-lucide="search"
+                                    class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-500"></i>
+                                <input type="text" id="search-mentor-name" placeholder="Search by name..."
+                                    onkeyup="filterMentorsByName()"
+                                    class="w-full pl-10 pr-4 py-2.5 bg-[#131A2A] text-white placeholder-gray-500 border border-white/10 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-[#F5C97A]/20">
+                            </div>
+                        </div>
+
+                        <!-- Mentor Cards Grid -->
+                        <div id="dashboard-mentors-grid"
+                            class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+                            <!-- Loading state -->
+                            <div class="col-span-full text-center py-10 text-gray-400" id="dash-mentors-loading">
+                                <div class="animate-spin inline-block w-8 h-8 border-[3px] border-current border-t-transparent text-[#F5C97A] rounded-full"
+                                    role="status" aria-label="loading"></div>
+                                <p class="mt-4">Fetching mentors...</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- JOURNAL PAGE -->
+                    <div id="page-journal" class="page-content hidden fade-in">
+                        <div class="max-w-2xl mx-auto text-center py-20">
+                            <div class="w-64 h-64 mx-auto mb-8 relative">
+                                <!-- Illustrated mailbox -->
+                                <div
+                                    class="absolute inset-0 bg-gradient-to-br from-[#F5C97A]/20 to-green-500/20 rounded-full opacity-50 blur-xl">
+                                </div>
+                                <div class="absolute inset-4 flex items-center justify-center">
+                                    <i data-lucide="mail" class="w-32 h-32 text-white"></i>
+                                </div>
+                                <div
+                                    class="absolute top-4 right-4 w-8 h-8 bg-[#F5C97A] rounded-full flex items-center justify-center shadow-lg">
+                                    <i data-lucide="star" class="w-4 h-4 text-[#0B0F19] fill-current"></i>
+                                </div>
+                                <div class="absolute bottom-8 left-4 w-6 h-6 bg-green-400 rounded-full shadow-lg"></div>
+                            </div>
+                            <h2 class="text-2xl font-bold text-white mb-2">You have no notes, so far.</h2>
+                            <p class="text-gray-400 mb-8">Once you book a mentorship session, your notes will
+                                automatically appear here.</p>
+                            <button
+                                class="px-8 py-3 bg-white/10 text-white rounded-full font-semibold hover:bg-white/20 transition-colors border border-white/20">
+                                Book a session
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- MESSAGES PAGE -->
+                    <div id="page-messages" class="page-content hidden fade-in h-[calc(100vh-140px)]">
+                        <div class="flex h-full bg-[#131A2A] rounded-2xl border border-white/10 overflow-hidden shadow-xl">
+                            <!-- Left: Contact List -->
+                            <div class="w-80 border-r border-white/10 flex flex-col bg-[#0B0F19]/80">
+                                <div class="p-4 border-b border-white/10">
+                                    <h2 class="font-bold text-lg text-white mb-4">Messages</h2>
+                                    <div class="relative">
+                                        <i data-lucide="search" class="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500"></i>
+                                        <input type="text" placeholder="Search messages..." class="w-full pl-9 pr-4 py-2 bg-white/5 text-white placeholder-gray-500 border border-white/5 rounded-xl text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all">
+                                    </div>
+                                </div>
+                                <div id="chat-contacts-list" class="flex-1 overflow-y-auto custom-scroll">
+                                    <div class="p-4 text-center text-sm text-gray-500">Loading conversations...</div>
+                                </div>
+                            </div>
+                            
+                            <!-- Right: Chat Area -->
+                            <div class="flex-1 flex flex-col bg-[#0B0F19]/50">
+                                <!-- Chat Header -->
+                                <div id="chat-header" class="p-4 border-b border-white/10 flex items-center justify-between glass-panel hidden">
+                                    <div class="flex items-center gap-3">
+                                        <div class="w-10 h-10 rounded-full overflow-hidden border border-white/10">
+                                            <img id="active-chat-avatar" src="" class="w-full h-full object-cover">
+                                        </div>
+                                        <div>
+                                            <h3 id="active-chat-name" class="font-bold text-white text-sm">Select a contact</h3>
+                                            <p id="active-chat-status" class="text-xs text-green-400"></p>
+                                        </div>
+                                    </div>
+                                    <div class="flex gap-2">
+                                        <button class="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"><i data-lucide="video" class="w-5 h-5"></i></button>
+                                        <button class="p-2 text-gray-400 hover:text-white hover:bg-white/10 rounded-lg transition-colors"><i data-lucide="more-vertical" class="w-5 h-5"></i></button>
+                                    </div>
+                                </div>
+                                
+                                <!-- Messages -->
+                                <div id="chat-messages-container" class="flex-1 overflow-y-auto custom-scroll p-6 space-y-6">
+                                    <div class="text-center text-gray-500 mt-20">Select a contact to view your messages!</div>
+                                </div>
+                                
+                                <!-- Input Area -->
+                                <div class="p-4 border-t border-white/10 bg-[#131A2A]">
+                                    <form onsubmit="event.preventDefault(); sendChatMessage()" class="flex items-center gap-3">
+                                        <input type="text" id="chat-input-field" placeholder="Type your message..." class="flex-1 bg-[#0B0F19] border border-white/10 text-white rounded-xl px-4 py-3 placeholder-gray-500 text-sm focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-all">
+                                        <button type="submit" class="w-12 h-12 bg-[#F5C97A] hover:bg-[#f3bc58] text-[#0B0F19] rounded-xl flex items-center justify-center transition-colors shadow">
+                                            <i data-lucide="send" class="w-5 h-5"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- BOOKINGS PAGE -->
+                    <div id="page-bookings" class="page-content hidden fade-in">
+                        <h1 class="text-2xl font-bold text-white mb-2">Bookings</h1>
+                        <p class="text-gray-400 mb-6">Times in your browser’s local timezone.</p>
+
+                        <!-- Tabs -->
+                        <div class="flex items-center gap-6 border-b border-white/10 mb-6">
+                            <button onclick="switchBookingTab('upcoming')" id="booking-tab-upcoming"
+                                class="pb-3 text-sm font-medium tab-active">Upcoming</button>
+                            <button onclick="switchBookingTab('pending')" id="booking-tab-pending"
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors">Pending</button>
+                            <button onclick="switchBookingTab('waitlist')" id="booking-tab-waitlist"
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors">Waitlist</button>
+                            <button onclick="switchBookingTab('history')" id="booking-tab-history"
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors">History</button>
+                        </div>
+
+                        <!-- Empty States -->
+                        <div id="booking-content-upcoming" class="booking-content text-center py-16">
+                            <p class="text-gray-500">You have no upcoming bookings - spread the word on your openings.
+                            </p>
+                        </div>
+                        <div id="booking-content-pending" class="booking-content hidden text-center py-16">
+                            <p class="text-gray-500">You have no pending bookings - spread the word on your openings.
+                            </p>
+                        </div>
+                        <div id="booking-content-waitlist" class="booking-content hidden text-center py-16">
+                            <p class="text-gray-500">You have no waitlist requests - spread the word on your openings.
+                            </p>
+                        </div>
+                        <div id="booking-content-history" class="booking-content hidden text-center py-16">
+                            <p class="text-gray-500">You have no history bookings - spread the word on your openings.
+                            </p>
+                        </div>
+                    </div>
+
+                    <div id="page-calendar" class="page-content hidden fade-in max-w-3xl">
+                        <h1 class="text-2xl font-bold text-white mb-2">Your schedule</h1>
+                        <p class="text-gray-400 text-sm mb-6">1:1 sessions and group events you host, from the database.</p>
+                        <div id="calendar-events-list" class="space-y-3"><p class="text-gray-500 text-sm">Loading…</p></div>
+                    </div>
+
+                    <div id="page-settings" class="page-content hidden fade-in max-w-xl">
+                        <h1 class="text-2xl font-bold text-white mb-2">Session price &amp; group sessions</h1>
+                        <p class="text-gray-400 text-sm mb-6">1:1 price is stored in DZD on your mentor profile. Group sessions are listed publicly for students to join.</p>
+                        <div class="bg-[#131A2A] border border-white/10 rounded-2xl p-6 mb-8">
+                            <label class="text-xs text-gray-400">1:1 session price (DZD / hour)</label>
+                            <div class="flex gap-2 mt-2">
+                                <input type="number" id="mentor-hourly-input" min="100" step="50" class="flex-1 bg-[#0B0F19] border border-white/10 rounded-xl px-4 py-3 text-white">
+                                <button type="button" onclick="saveMentorHourlyRate()" class="px-4 py-2 btn-gold rounded-xl text-sm font-bold">Save</button>
+                            </div>
+                        </div>
+                        <h2 class="text-lg font-bold text-white mb-3">Create group session</h2>
+                        <form class="space-y-3 bg-[#131A2A] border border-white/10 rounded-2xl p-6 mb-8" onsubmit="mentorCreateGroup(event)">
+                            <div>
+                                <label class="text-xs text-gray-400">Title</label>
+                                <input type="text" id="g-title" required class="w-full mt-1 bg-[#0B0F19] border border-white/10 rounded-xl px-3 py-2 text-white text-sm">
+                            </div>
+                            <div>
+                                <label class="text-xs text-gray-400">Date &amp; time</label>
+                                <input type="datetime-local" id="g-when" required class="w-full mt-1 bg-[#0B0F19] border border-white/10 rounded-xl px-3 py-2 text-white text-sm">
+                            </div>
+                            <div class="grid grid-cols-2 gap-3">
+                                <div>
+                                    <label class="text-xs text-gray-400">Seats (max)</label>
+                                    <input type="number" id="g-seats" value="8" min="2" max="50" class="w-full mt-1 bg-[#0B0F19] border border-white/10 rounded-xl px-3 py-2 text-white text-sm">
+                                </div>
+                                <div>
+                                    <label class="text-xs text-gray-400">Duration (min)</label>
+                                    <input type="number" id="g-dur" value="60" min="15" max="180" class="w-full mt-1 bg-[#0B0F19] border border-white/10 rounded-xl px-3 py-2 text-white text-sm">
+                                </div>
+                            </div>
+                            <button type="submit" class="w-full py-2.5 btn-gold rounded-xl text-sm font-bold">Publish group session</button>
+                        </form>
+                        <h2 class="text-lg font-bold text-white mb-3">Your group sessions</h2>
+                        <div id="mentor-group-list" class="space-y-2 text-sm text-gray-400">Loading…</div>
+                    </div>
+
+                    <!-- IMPACT PAGE -->
+                    <div id="page-impact" class="page-content hidden fade-in">
+                        <div class="flex items-center gap-2 mb-2">
+                            <button onclick="showPage('home')"
+                                class="text-gray-400 hover:text-[#F5C97A] flex items-center gap-1 text-sm transition-colors">
+                                <i data-lucide="arrow-left" class="w-4 h-4"></i>
+                                Back to Home
+                            </button>
+                        </div>
+                        <h1 class="text-2xl font-bold text-white mb-2">My impact at a glance</h1>
+                        <p class="text-gray-400 mb-8">View your mentoring activity for this month and track your
+                            all-time mentoring stats.</p>
+
+                        <!-- Tabs -->
+                        <div class="flex items-center gap-6 border-b border-white/10 mb-8">
+                            <button onclick="switchImpactTab('activity')" id="impact-tab-activity"
+                                class="pb-3 text-sm font-medium tab-active">Activity</button>
+                            <button onclick="switchImpactTab('embed')" id="impact-tab-embed"
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors">Embed</button>
+                        </div>
+
+                        <!-- Activity Content -->
+                        <div id="impact-content-activity" class="impact-content">
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div
+                                    class="bg-[#131A2A] p-6 rounded-2xl border border-white/5 h-48 flex items-center justify-center">
+                                    <div class="skeleton w-full h-full rounded-lg"></div>
+                                </div>
+                                <div
+                                    class="bg-[#131A2A] p-6 rounded-2xl border border-white/5 h-48 flex items-center justify-center">
+                                    <div class="skeleton w-full h-full rounded-lg"></div>
+                                </div>
+                                <div
+                                    class="bg-[#131A2A] p-6 rounded-2xl border border-white/5 h-48 flex items-center justify-center">
+                                    <div class="skeleton w-full h-full rounded-lg"></div>
+                                </div>
+                                <div
+                                    class="bg-[#131A2A] p-6 rounded-2xl border border-white/5 h-48 flex items-center justify-center">
+                                    <div class="skeleton w-full h-full rounded-lg"></div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Embed Content -->
+                        <div id="impact-content-embed" class="impact-content hidden">
+                            <h2 class="text-lg font-semibold text-white mb-2">Embed to website</h2>
+                            <p class="text-gray-400 mb-6">Select an embed type and then copy the code to add to your
+                                site easily.</p>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <!-- Availability Embed -->
+                                <div class="bg-[#131A2A] rounded-2xl border border-white/5 overflow-hidden">
+                                    <div class="p-4 border-b border-white/5 flex items-center justify-between">
+                                        <div>
+                                            <h3 class="font-semibold text-white">Availability</h3>
+                                            <p class="text-sm text-gray-400">Add your Abroadly calendar on your website
+                                            </p>
+                                        </div>
+                                        <button
+                                            class="text-green-400 font-semibold text-sm hover:underline flex items-center gap-1">
+                                            <i data-lucide="code" class="w-4 h-4"></i>
+                                            Add to website
+                                        </button>
+                                    </div>
+                                    <div class="p-6 bg-[#0B0F19] text-white">
+                                        <div class="flex items-center justify-between mb-4">
+                                            <div class="flex items-center gap-2">
+                                                <i data-lucide="globe" class="w-5 h-5 text-[#F5C97A]"></i>
+                                                <span class="font-semibold">Abroadly</span>
+                                            </div>
+                                            <span class="text-sm text-gray-500">Book a session with me</span>
+                                        </div>
+                                        <div
+                                            class="h-32 bg-[#1A233A] rounded-lg flex items-center justify-center border border-white/5">
+                                            <i data-lucide="calendar" class="w-16 h-16 text-gray-600"></i>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                <!-- Impact Embed -->
+                                <div class="bg-[#131A2A] rounded-2xl border border-white/5 overflow-hidden">
+                                    <div class="p-4 border-b border-white/5 flex items-center justify-between">
+                                        <div>
+                                            <h3 class="font-semibold text-white">Impact</h3>
+                                            <p class="text-sm text-gray-400">Share your contributions and impact via
+                                                mentorship</p>
+                                        </div>
+                                        <button
+                                            class="text-green-400 font-semibold text-sm hover:underline flex items-center gap-1">
+                                            <i data-lucide="code" class="w-4 h-4"></i>
+                                            Add to website
+                                        </button>
+                                    </div>
+                                    <div class="p-6 bg-[#0B0F19] border border-white/5 m-4 rounded-xl">
+                                        <div class="flex items-center justify-between mb-4">
+                                            <div class="flex items-center gap-2">
+                                                <i data-lucide="globe" class="w-5 h-5 text-[#F5C97A]"></i>
+                                                <span class="font-semibold text-white">Abroadly</span>
+                                            </div>
+                                            <span class="text-sm text-gray-500">Mentorship Impact</span>
+                                        </div>
+                                        <div class="text-center py-8">
+                                            <div class="text-4xl font-bold text-white mb-2">0</div>
+                                            <div class="text-sm text-gray-400 mb-4">mentored</div>
+                                            <div class="text-xs text-gray-500">Unlock impact after your first session
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- EARNINGS PAGE -->
+                    <div id="page-earnings" class="page-content hidden fade-in">
+                        <h1 class="text-2xl font-bold text-white mb-6">Earnings & Payments</h1>
+
+                        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+                            <!-- Balance Card -->
+                            <div
+                                class="lg:col-span-2 bg-gradient-to-br from-[#1A233A] to-[#0B0F19] border border-[#F5C97A]/30 rounded-2xl p-8 text-white relative overflow-hidden shadow-xl">
+                                <div
+                                    class="absolute top-0 right-0 w-64 h-64 bg-[#F5C97A]/10 rounded-full -mr-32 -mt-32 blur-3xl">
+                                </div>
+                                <p class="text-gray-400 mb-2 font-medium">Available for Withdrawal</p>
+                                <h2 id="earnings-available-display" class="text-5xl font-bold mb-6">0 <span
+                                        class="text-2xl text-[#F5C97A]">DZD</span></h2>
+                                <div class="flex items-center gap-4">
+                                    <button
+                                        class="px-6 py-3 bg-[#F5C97A] hover:bg-[#f3bc58] text-[#0B0F19] rounded-xl font-bold transition-colors flex items-center gap-2 shadow-lg">
+                                        <i data-lucide="arrow-up-right" class="w-5 h-5"></i>
+                                        Withdraw Funds
+                                    </button>
+                                    <p class="text-sm text-gray-400">Min. withdrawal: 5,000 DZD</p>
+                                </div>
+                            </div>
+
+                            <!-- Stats -->
+                            <div class="bg-[#131A2A] rounded-2xl border border-white/5 p-6 shadow-lg">
+                                <div class="mb-6">
+                                    <p class="text-sm text-gray-400 mb-1 font-medium">Lifetime Earnings</p>
+                                    <h3 id="earnings-lifetime-display" class="text-2xl font-bold text-white">0 DZD</h3>
+                                </div>
+                                <div>
+                                    <p class="text-sm text-gray-400 mb-1 font-medium">Pending Clearance</p>
+                                    <h3 id="earnings-pending-clearance-display" class="text-xl font-bold text-yellow-500">0 DZD</h3>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- History Table -->
+                        <div class="bg-[#131A2A] rounded-2xl border border-white/5 overflow-hidden shadow-lg">
+                            <div class="px-6 py-4 border-b border-white/5 flex items-center justify-between bg-white/5">
+                                <h3 class="font-semibold text-white">Payment History</h3>
+                                <button onclick="downloadPaymentsCsv()" class="text-[#F5C97A] text-sm font-medium hover:underline">Download CSV</button>
+                            </div>
+                            <div class="overflow-x-auto">
+                                <table class="w-full">
+                                    <thead
+                                        class="bg-[#0B0F19] text-left text-xs font-semibold text-gray-400 uppercase tracking-wider">
+                                        <tr>
+                                            <th class="px-6 py-4">Date</th>
+                                            <th class="px-6 py-4">Description</th>
+                                            <th class="px-6 py-4">Amount</th>
+                                            <th class="px-6 py-4">Status</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="mentor-payments-tbody" class="divide-y divide-white/5 text-sm text-gray-300"></tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- NOTIFICATIONS PAGE -->
+                    <div id="page-notifications" class="page-content hidden fade-in">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-6 gap-4">
+                            <h1 class="text-2xl font-bold text-white">Notifications</h1>
+                            <button id="mark-all-notifications-btn"
+                                class="text-sm font-semibold text-[#F5C97A] hover:underline flex items-center gap-2">
+                                <i data-lucide="check-check" class="w-4 h-4"></i> Mark all as read
+                            </button>
+                        </div>
+
+                        <!-- Tabs -->
+                        <div
+                            class="flex items-center gap-6 border-b border-white/10 mb-6 overflow-x-auto scrollbar-hide">
+                            <button class="pb-3 text-sm font-medium tab-active whitespace-nowrap">All</button>
+                            <button
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors whitespace-nowrap flex items-center gap-1.5">
+                                Unread <span
+                                    class="bg-[#F5C97A] text-[#0B0F19] text-[10px] font-bold px-1.5 py-0.5 rounded">3</span>
+                            </button>
+                            <button
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors whitespace-nowrap">Bookings</button>
+                            <button
+                                class="pb-3 text-sm font-medium text-gray-500 hover:text-white transition-colors whitespace-nowrap">System</button>
+                        </div>
+
+                        <!-- Notification List -->
+                        <div id="mentor-notifications-list" class="space-y-4 max-w-4xl">
+
+                            <!-- Unread Item 1 (Booking) -->
+                            <div
+                                class="bg-[#1A233A] p-5 md:p-6 rounded-2xl border border-[#F5C97A]/30 flex gap-4 md:gap-5 relative hover:border-[#F5C97A]/50 transition-colors shadow-lg cursor-pointer">
+                                <button onclick="deleteNotification(this)" class="absolute top-2 right-2 p-1.5 text-gray-500 hover:text-red-400 hover:bg-white/10 rounded-lg transition-colors z-20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                <span
+                                    class="absolute top-6 right-8 w-2.5 h-2.5 bg-[#F5C97A] rounded-full shadow-[0_0_10px_rgba(245,201,122,0.8)] animate-pulse"></span>
+                                <div
+                                    class="w-12 h-12 bg-blue-500/20 text-blue-400 rounded-full flex items-center justify-center shrink-0 border border-blue-500/20 mt-1">
+                                    <i data-lucide="calendar" class="w-6 h-6"></i>
+                                </div>
+                                <div class="flex-1 pr-6">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="text-white font-bold text-base">New Booking Request</h4>
+                                        <p class="text-xs text-[#F5C97A] font-medium hidden sm:block">2 hours ago</p>
+                                    </div>
+                                    <p class="text-sm text-gray-300 mb-4 leading-relaxed"><strong>Yassine B.</strong>
+                                        has requested a 45-min <span class="text-white font-medium">CV & Cover Letter
+                                            Edit</span> session on <span class="text-white font-medium">Thursday, Nov 2
+                                            at 14:00 (GMT+1)</span>.</p>
+                                    <div class="flex flex-wrap gap-3">
+                                        <button
+                                            class="px-5 py-2.5 bg-[#F5C97A] text-[#0B0F19] rounded-xl text-sm font-bold hover:bg-[#f3bc58] shadow-[0_0_15px_rgba(245,201,122,0.2)] transition-all">Accept
+                                            Session</button>
+                                        <button
+                                            class="px-5 py-2.5 bg-white/5 border border-white/10 text-white rounded-xl text-sm font-bold hover:bg-white/10 transition-all">Propose
+                                            New Time</button>
+                                    </div>
+                                    <p class="text-xs text-[#F5C97A] font-medium block sm:hidden mt-4">2 hours ago</p>
+                                </div>
+                            </div>
+
+                            <!-- Unread Item 2 (Payment) -->
+                            <div
+                                class="bg-[#1A233A] p-5 md:p-6 rounded-2xl border border-[#F5C97A]/30 flex gap-4 md:gap-5 relative hover:border-[#F5C97A]/50 transition-colors shadow-lg cursor-pointer">
+                                <button onclick="deleteNotification(this)" class="absolute top-2 right-2 p-1.5 text-gray-500 hover:text-red-400 hover:bg-white/10 rounded-lg transition-colors z-20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                <span
+                                    class="absolute top-6 right-8 w-2.5 h-2.5 bg-[#F5C97A] rounded-full shadow-[0_0_10px_rgba(245,201,122,0.8)] animate-pulse"></span>
+                                <div
+                                    class="w-12 h-12 bg-green-500/20 text-green-400 rounded-full flex items-center justify-center shrink-0 border border-green-500/20 mt-1">
+                                    <i data-lucide="dollar-sign" class="w-6 h-6"></i>
+                                </div>
+                                <div class="flex-1 pr-6">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="text-white font-bold text-base">Payment Cleared</h4>
+                                        <p class="text-xs text-[#F5C97A] font-medium hidden sm:block">Yesterday</p>
+                                    </div>
+                                    <p class="text-sm text-gray-300 leading-relaxed">Wallet activity is synced from your account transactions stored in the database.</p>
+                                    <p class="text-xs text-[#F5C97A] font-medium block sm:hidden mt-3">Yesterday</p>
+                                </div>
+                            </div>
+
+                            <!-- Unread Item 3 (System) -->
+                            <div
+                                class="bg-[#1A233A] p-5 md:p-6 rounded-2xl border border-[#F5C97A]/30 flex gap-4 md:gap-5 relative hover:border-[#F5C97A]/50 transition-colors shadow-lg cursor-pointer">
+                                <button onclick="deleteNotification(this)" class="absolute top-2 right-2 p-1.5 text-gray-500 hover:text-red-400 hover:bg-white/10 rounded-lg transition-colors z-20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                <span
+                                    class="absolute top-6 right-8 w-2.5 h-2.5 bg-[#F5C97A] rounded-full shadow-[0_0_10px_rgba(245,201,122,0.8)] animate-pulse"></span>
+                                <div
+                                    class="w-12 h-12 bg-purple-500/20 text-purple-400 rounded-full flex items-center justify-center shrink-0 border border-purple-500/20 mt-1">
+                                    <i data-lucide="award" class="w-6 h-6"></i>
+                                </div>
+                                <div class="flex-1 pr-6">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="text-white font-bold text-base">Zero Commission Milestone</h4>
+                                        <p class="text-xs text-[#F5C97A] font-medium hidden sm:block">Tuesday</p>
+                                    </div>
+                                    <p class="text-sm text-gray-300 leading-relaxed">Reward progress depends on real mentor ratings and completed sessions only.</p>
+                                    <p class="text-xs text-[#F5C97A] font-medium block sm:hidden mt-3">Tuesday</p>
+                                </div>
+                            </div>
+
+                            <!-- Read Item 1 (Review) -->
+                            <div
+                                class="bg-[#131A2A] p-5 md:p-6 rounded-2xl border border-white/5 flex gap-4 md:gap-5 hover:bg-white/5 transition-colors cursor-pointer opacity-75 hover:opacity-100 relative">
+                                <button onclick="deleteNotification(this)" class="absolute top-2 right-2 p-1.5 text-gray-500 hover:text-red-400 hover:bg-white/10 rounded-lg transition-colors z-20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                <div
+                                    class="w-12 h-12 bg-[#F5C97A]/10 text-[#F5C97A] rounded-full flex items-center justify-center shrink-0 border border-[#F5C97A]/20 mt-1">
+                                    <i data-lucide="star" class="w-6 h-6"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="text-white font-bold text-base">New session review</h4>
+                                        <p class="text-xs text-gray-500 font-medium">Oct 22</p>
+                                    </div>
+                                    <p class="text-sm text-gray-400 mb-3 leading-relaxed"><strong>Sarah M.</strong> left
+                                        a 5-star review for your Motivation Letter Review session: <span
+                                            class="italic">"Tariq is an absolute lifesaver. He completely transformed my
+                                            letter..."</span></p>
+                                    <button
+                                        class="text-sm text-gray-300 font-bold hover:text-white border border-white/10 rounded-lg px-4 py-2 hover:bg-white/10 transition-colors">Read
+                                        Full Review</button>
+                                </div>
+                            </div>
+
+                            <!-- Read Item 2 (Message) -->
+                            <div
+                                class="bg-[#131A2A] p-5 md:p-6 rounded-2xl border border-white/5 flex gap-4 md:gap-5 hover:bg-white/5 transition-colors cursor-pointer opacity-75 hover:opacity-100 relative">
+                                <button onclick="deleteNotification(this)" class="absolute top-2 right-2 p-1.5 text-gray-500 hover:text-red-400 hover:bg-white/10 rounded-lg transition-colors z-20"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                                <div
+                                    class="w-12 h-12 bg-gray-500/20 text-gray-400 rounded-full flex items-center justify-center shrink-0 border border-gray-500/20 mt-1">
+                                    <i data-lucide="message-square" class="w-6 h-6"></i>
+                                </div>
+                                <div class="flex-1">
+                                    <div class="flex justify-between items-start mb-1">
+                                        <h4 class="text-white font-bold text-base">New student message</h4>
+                                        <p class="text-xs text-gray-500 font-medium">Oct 20</p>
+                                    </div>
+                                    <p class="text-sm text-gray-400 leading-relaxed">"Hello Tariq! I just wanted to let
+                                        you know that I got accepted to TU Berlin thanks to your guidance! I attached my
+                                        admission letter."</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </main>
+
+        </div>
+    </div>
+
+    <!-- Login Check & Init Script -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) {
+                window.location.href = 'login.html';
+                return;
+            }
+
+            // Show dashboard
+            document.getElementById('dashboard-view').classList.remove('hidden');
+
+            // Load user data into sidebar and impact
+            const userStr = localStorage.getItem('abroadly_user');
+            if (userStr) {
+                const user = JSON.parse(userStr);
+                document.getElementById('sidebar-name').innerText = user.name || 'Unknown';
+
+                let roleText = user.role || 'student';
+                if (roleText.toLowerCase() === 'mentor') roleText = 'Verified Mentor';
+                document.getElementById('sidebar-role').innerText = roleText;
+
+                const avatarEl = document.getElementById('sidebar-avatar');
+                if (user.avatar) {
+                    avatarEl.src = user.avatar;
+                } else if (user.name) {
+                    avatarEl.src = `https://ui-avatars.com/api/?name=${encodeURIComponent(user.name)}&background=random&color=fff&size=150`;
+                }
+
+                // Populate Impact variables from DB
+                const studentsEl = document.getElementById('impact-students');
+                const sessionsEl = document.getElementById('impact-sessions');
+                const ratingEl = document.getElementById('impact-rating');
+                if (studentsEl) studentsEl.innerText = user.studentsHelped || 0;
+                if (sessionsEl) sessionsEl.innerText = user.totalSessions || 0;
+                if (ratingEl) ratingEl.innerText = user.rating || '0.0';
+            }
+
+            // Interactive buttons and Modals
+            setupInteractiveButtons();
+            const msgModal = document.getElementById('new-message-modal');
+            if (msgModal) {
+                msgModal.addEventListener('click', function (e) {
+                    if (e.target === this) closeNewMessage();
+                });
+            }
+
+            // Load mentors for Explore tab
+            loadExploreMentors();
+
+            // Render live mini calendar
+            renderMiniCal();
+
+            // Load real-time impact data from API
+            refreshImpactData();
+
+            loadChatContacts();
+            if (typeof refreshMentorUnread === 'function') refreshMentorUnread();
+            if (typeof refreshNotificationUnread === 'function') refreshNotificationUnread();
+            const markAllBtn = document.getElementById('mark-all-notifications-btn');
+            if (markAllBtn) {
+                markAllBtn.addEventListener('click', (event) => {
+                    event.preventDefault();
+                    markAllRead();
+                });
+            }
+            setInterval(() => {
+                refreshImpactData();
+                loadChatContacts();
+                if (typeof refreshMentorUnread === 'function') refreshMentorUnread();
+                if (typeof refreshNotificationUnread === 'function') refreshNotificationUnread();
+            }, 30000);
+        });
+
+        async function refreshImpactData() {
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) return;
+            try {
+                const res = await fetch('/api/user/profile', {
+                    headers: { 'Authorization': 'Bearer ' + token }
+                });
+                if (!res.ok) return;
+                const user = await res.json();
+                const se = document.getElementById('impact-students');
+                const sess = document.getElementById('impact-sessions');
+                const rat = document.getElementById('impact-rating');
+                if (se) animateCount(se, parseInt(user.studentsHelped) || 0);
+                if (sess) animateCount(sess, parseInt(user.totalSessions) || 0);
+                if (rat) rat.textContent = parseFloat(user.rating || 0).toFixed(1);
+                // Update price slider if available
+                if (user.sessionPrice && document.getElementById('price-slider')) {
+                    document.getElementById('price-slider').value = user.sessionPrice;
+                    document.getElementById('price-display').textContent = parseInt(user.sessionPrice).toLocaleString('fr-DZ') + ' DZD';
+                }
+                // Update local storage
+                const stored = JSON.parse(localStorage.getItem('abroadly_user') || '{}');
+                Object.assign(stored, user);
+                localStorage.setItem('abroadly_user', JSON.stringify(stored));
+            } catch(e) { /* silent */ }
+        }
+
+        function animateCount(el, target) {
+            const current = parseInt(el.textContent) || 0;
+            if (current === target) return;
+            const step = target > current ? 1 : -1;
+            const diff = Math.abs(target - current);
+            const delay = Math.max(10, 600 / diff);
+            let v = current;
+            const t = setInterval(() => {
+                v += step;
+                el.textContent = v;
+                if (v === target) clearInterval(t);
+            }, delay);
+        }
+
+        async function loadExploreMentors() {
+            const container = document.getElementById('dashboard-mentors-grid');
+            const loading = document.getElementById('dash-mentors-loading');
+            if (!container || !loading) return;
+
+            try {
+                const res = await fetch('/api/mentors');
+                if (!res.ok) throw new Error('Failed to fetch mentors');
+                const mentors = await res.json();
+
+                loading.style.display = 'none';
+
+                if (mentors.length === 0) {
+                    container.innerHTML = '<div class="col-span-full text-center text-gray-400 py-10">Check back later for new mentors!</div>';
+                    return;
+                }
+
+                mentors.forEach(mentor => {
+                    const card = document.createElement('div');
+                    card.className = 'mentor-card bg-[#131A2A] rounded-2xl overflow-hidden border border-white/10 cursor-pointer group';
+
+                    let avatarSrc = mentor.avatar;
+                    if (!avatarSrc) {
+                        const init = mentor.name ? decodeURIComponent(mentor.name).charAt(0).toUpperCase() : 'U';
+                        avatarSrc = `https://ui-avatars.com/api/?name=${init}&background=random&color=fff&size=150`;
+                    }
+
+                    // A little bit of randomness to make cards look real since details aren't in DB yet
+                    const majors = ['Computer Science', 'Business', 'Engineering', 'Data Science', 'Architecture'];
+                    const schools = ['TUM', 'HEC Paris', 'TU Berlin', 'U of T', 'MIT'];
+                    const randomMajor = majors[Math.floor(Math.random() * majors.length)];
+                    const randomSchool = schools[Math.floor(Math.random() * schools.length)];
+
+                    card.innerHTML = `
+                        <div class="h-48 bg-[#1A233A] relative">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#131A2A] to-transparent z-10">
+                            </div>
+                            <img src="\${avatarSrc}"
+                                class="w-full h-full object-cover mix-blend-overlay opacity-80 group-hover:scale-105 transition-transform duration-500"
+                                alt="\${mentor.name}">
+                            <div class="absolute bottom-3 left-3 z-20">
+                                <span class="px-2 py-1 bg-green-500/90 backdrop-blur text-white text-xs font-bold rounded-lg flex items-center gap-1 border border-green-400">
+                                    <i data-lucide="zap" class="w-3 h-3"></i>
+                                    Available ASAP
+                                </span>
+                            </div>
+                        </div>
+                        <div class="p-4 relative z-20">
+                            <h4 class="font-bold text-white mb-1">\${mentor.name}</h4>
+                            <p class="text-sm text-gray-400 mb-2">Verified Mentor</p>
+                            <div class="flex items-center gap-2 text-xs text-gray-300">
+                                <span class="px-2 py-1 bg-white/10 rounded">\${randomMajor}</span>
+                                <span class="px-2 py-1 bg-white/10 rounded">\${randomSchool}</span>
+                            </div>
+                        </div>
+                    `;
+                    container.appendChild(card);
+                });
+
+                if (window.lucide) lucide.createIcons();
+            } catch (err) {
+                console.error(err);
+                if (loading) loading.innerHTML = '<p class="text-red-400">Failed to load mentors.</p>';
+            }
+        }
+
+        function logout() {
+            localStorage.removeItem('abroadly_token');
+            localStorage.removeItem('abroadly_user');
+            window.location.href = 'login.html';
+        }
+
+        async function handleEditAvatar(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            if (file.size > 2 * 1024 * 1024) {
+                alert("Please select an image smaller than 2MB.");
+                return;
+            }
+
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) return;
+
+            const reader = new FileReader();
+            reader.onload = async function (e) {
+                const base64Avatar = e.target.result;
+
+                // Optimistic UI update
+                document.getElementById('sidebar-avatar').src = base64Avatar;
+
+                try {
+                    const response = await fetch('/api/user/avatar', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Authorization': `Bearer ${token}`
+                        },
+                        body: JSON.stringify({ avatar: base64Avatar })
+                    });
+
+                    const data = await response.json();
+                    if (response.ok) {
+                        // Update local storage
+                        const userStr = localStorage.getItem('abroadly_user');
+                        if (userStr) {
+                            const user = JSON.parse(userStr);
+                            user.avatar = data.avatar;
+                            localStorage.setItem('abroadly_user', JSON.stringify(user));
+                        }
+                    } else {
+                        alert("Failed to update avatar: " + (data.error || "Unknown error"));
+                        // Revert on error
+                        const userStr = localStorage.getItem('abroadly_user');
+                        if (userStr) {
+                            const user = JSON.parse(userStr);
+                            if (user.avatar) document.getElementById('sidebar-avatar').src = user.avatar;
+                        }
+                    }
+                } catch (err) {
+                    console.error("Error updating avatar:", err);
+                    alert("Service offline or network error.");
+                }
+            };
+            reader.readAsDataURL(file);
+        }
+
+        // Session Price Control
+        function updateSessionPrice(val) {
+            const n = parseInt(val);
+            document.getElementById('price-display').textContent = n.toLocaleString('fr-DZ') + ' DZD';
+        }
+        function saveSessionPrice() {
+            const val = document.getElementById('price-slider').value;
+            const token = localStorage.getItem('abroadly_token');
+            if (!token) return;
+            fetch('/api/mentor/update-price', {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                body: JSON.stringify({ hourlyRate: parseInt(val) })
+            }).then(() => showToast('✅ Session price updated to ' + parseInt(val).toLocaleString('fr-DZ') + ' DZD', 'check-circle'))
+            .catch(() => showToast('❌ Failed to save price', 'alert-circle'));
+        }
+
+        // Mini Calendar
+        let calDate = new Date();
+        function renderMiniCal() {
+            const el = document.getElementById('mini-calendar');
+            if (!el) return;
+            const year = calDate.getFullYear(), month = calDate.getMonth();
+            const days = ['SUN','MON','TUE','WED','THU','FRI','SAT'];
+            const monthNames = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+            document.getElementById('cal-month-label').textContent = monthNames[month] + ' ' + year;
+            const firstDay = new Date(year, month, 1).getDay();
+            const totalDays = new Date(year, month+1, 0).getDate();
+            const today = new Date();
+            let html = '<div class="grid grid-cols-7 gap-1 text-center text-xs mb-2 font-semibold">';
+            days.forEach(d => html += '<div class="text-gray-500">' + d + '</div>');
+            html += '</div><div class="grid grid-cols-7 gap-1 text-center text-xs font-medium">';
+            for (let i=0;i<firstDay;i++) html += '<div></div>';
+            for (let d=1;d<=totalDays;d++) {
+                const isToday = d===today.getDate()&&month===today.getMonth()&&year===today.getFullYear();
+                html += '<div class="py-1 rounded-lg cursor-pointer hover:bg-white/10 transition-colors ' + (isToday?'bg-[#F5C97A] text-[#0B0F19] font-bold shadow-md':'text-gray-300') + '">' + d + '</div>';
+            }
+            html += '</div>';
+            el.innerHTML = html;
+        }
+        function calPrev() { calDate.setMonth(calDate.getMonth()-1); renderMiniCal(); }
+        function calNext() { calDate.setMonth(calDate.getMonth()+1); renderMiniCal(); }
+    </script>
+
+
+
+    <!-- Floating Chat Button -->
+    <button onclick="showPage('messages'); if(typeof loadChatContacts==='function') loadChatContacts();"
+        class="fixed bottom-6 right-6 w-14 h-14 btn-gold rounded-full shadow-[0_0_25px_rgba(245,201,122,0.35)] flex items-center justify-center hover:scale-110 z-40">
+        <i data-lucide="message-circle" class="w-6 h-6 fill-current"></i>
+    </button>
+
+    <!-- Scripts -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // --- DASHBOARD NAVIGATION LOGIC ---
+        function showPage(pageName) {
+            // Hide all pages
+            document.querySelectorAll('.page-content').forEach(page => {
+                page.classList.add('hidden');
+            });
+
+            // Show selected page
+            const targetPage = document.getElementById(`page-${pageName}`);
+            if (targetPage) targetPage.classList.remove('hidden');
+
+            // Update sidebar active state
+            document.querySelectorAll('.sidebar-item').forEach(item => {
+                item.classList.remove('active');
+            });
+
+            const navItem = document.getElementById(`nav-${pageName}`);
+            if (navItem) navItem.classList.add('active');
+
+            if (pageName === 'settings' && typeof initMentorSettings === 'function') initMentorSettings();
+            if (pageName === 'calendar' && typeof loadMentorCalendarView === 'function') loadMentorCalendarView();
+            if (pageName === 'notifications' && typeof loadMentorNotifications === 'function') loadMentorNotifications();
+
+            // Close more menu if open
+            const moreMenu = document.getElementById('more-menu');
+            if (moreMenu) moreMenu.classList.add('hidden');
+
+            // Re-initialize icons for new content
+            setTimeout(() => lucide.createIcons(), 10);
+        }
+
+        function toggleMoreMenu() {
+            const menu = document.getElementById('more-menu');
+            if (menu) menu.classList.toggle('hidden');
+        }
+
+
+        
+        function deleteNotification(btnElement) {
+            const notification = btnElement.closest('.relative');
+            if (notification) {
+                notification.style.display = 'none';
+                showToast('Notification deleted', 'trash-2');
+            }
+        }
+        
+        function askAI(question) {
+            const input = document.getElementById('ai-input');
+            if (input) {
+                input.value = question;
+                submitAI();
+            }
+        }
+        
+        function submitAI() {
+            const input = document.getElementById('ai-input');
+            const area = document.getElementById('ai-response-area');
+            const content = document.getElementById('ai-response-content');
+            if (input && input.value.trim() !== '') {
+                area.classList.remove('hidden');
+                // Simulate AI response based on the question
+                let text = input.value.toLowerCase();
+                if (text.includes('german')) {
+                    content.innerHTML = '<p>To apply to a <strong>German university</strong>, you usually need a blocked account (Sperrkonto), recognized health insurance, and either IELTS/TOEFL or TestDaF depending on the language of instruction. A mentor can help you review your motivation letter!</p>';
+                } else if (text.includes('france')) {
+                    content.innerHTML = '<p>The <strong>Campus France</strong> procedure requires creating an "Études en France" account, filling out your academic background, choosing up to 7 programs, and attending an interview at the Espace Campus France. Speak to a mentor for interview tips.</p>';
+                } else if (text.includes('visa')) {
+                    content.innerHTML = '<p>For a <strong>Visa interview</strong>, confidence is key. Make sure your financial documents prove you can support yourself, and clearly articulate why you chose this specific university and country instead of staying in your home country.</p>';
+                } else {
+                    content.innerHTML = '<p>That is a great topic. A mentor specializing in this area can give you practical, step-by-step guidance. Try navigating to "Explore" and booking a 1:1 session with an expert.</p>';
+                }
+                input.value = '';
+                showToast('AI response generated', 'bot');
+            }
+        }
+
+        // These functions are defined properly in the second <script> block below.
+        // Placeholder removed to avoid conflict.
+
+        // --- TOAST NOTIFICATIONS ---
+        let toastTimeout;
+        function showToast(message, iconName = 'info') {
+            const toast = document.getElementById('toast-container');
+            const toastMsg = document.getElementById('toast-message');
+            const toastIcon = document.getElementById('toast-icon');
+
+            // Set message and icon
+            toastMsg.innerText = message;
+
+            // Update lucide icon safely
+            if (window.lucide) {
+                const iconHtml = `<i data-lucide="${iconName}" class="w-5 h-5 text-[#F5C97A]"></i>`;
+                const parent = toastIcon.parentElement;
+                toastIcon.outerHTML = iconHtml;
+                // Re-find the new element
+                const newIcon = parent.querySelector('i[data-lucide]');
+                if (newIcon) {
+                    newIcon.id = 'toast-icon';
+                    lucide.createIcons({ root: parent });
+                }
+            }
+
+            // Show Toast
+            toast.classList.remove('hidden');
+            // small delay to allow display:block before opacity transition
+            setTimeout(() => { toast.classList.add('show'); }, 10);
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('show');
+            }, 3000);
+        }
+
+        // Add auto-toast to abstract generic buttons
+        function setupInteractiveButtons() {
+            const genericButtons = document.querySelectorAll('button:not([onclick]):not([type="submit"]):not(.sidebar-item):not(.tab-active)');
+            genericButtons.forEach(btn => {
+                btn.addEventListener('click', function (e) {
+                    // Ignore predefined routing or tab switching if handled elsewhere
+                    const textContent = this.innerText.trim();
+                    if (textContent) {
+                        showToast(`Action: ${textContent}`, 'mouse-pointer-click');
+                    } else {
+                        showToast('Action logged!', 'check-circle');
+                    }
+                });
+            });
+        }
+
+        // Duplicate functions removed.
+
+        // --- DASHBOARD MENTORS LOGIC ---
+        let allDashboardMentors = [];
+
+        async function fetchDashboardMentors() {
+            const container = document.getElementById('dashboard-mentors-grid');
+            if (!container) return;
+
+            const country = document.getElementById('filter-country')?.value || '';
+            const specialty = document.getElementById('filter-specialty')?.value || '';
+            const language = document.getElementById('filter-language')?.value || '';
+
+            // Construct query URL
+            const url = new URL('/api/mentors', window.location.origin);
+            if (country) url.searchParams.append('country', country);
+            if (specialty) url.searchParams.append('specialty', specialty);
+            if (language) url.searchParams.append('language', language);
+
+            try {
+                container.innerHTML = `
+                    <div class="col-span-full text-center py-10 text-gray-400">
+                        <div class="animate-spin inline-block w-8 h-8 border-[3px] border-current border-t-transparent text-[#F5C97A] rounded-full" role="status" aria-label="loading"></div>
+                        <p class="mt-4">Fetching mentors...</p>
+                    </div>`;
+
+                const res = await fetch(url);
+                if (!res.ok) throw new Error('Failed to fetch');
+                const mentors = await res.json();
+
+                allDashboardMentors = mentors; // cache for local name filtering
+                renderMentors(mentors);
+            } catch (err) {
+                console.error("Failed to load mentors:", err);
+                container.innerHTML = '<div class="col-span-full text-center text-red-500 py-10">Failed to load mentors. Please try again later.</div>';
+            }
+        }
+
+        function filterMentorsByName() {
+            const searchTerm = document.getElementById('search-mentor-name')?.value.trim().toLowerCase();
+            if (!searchTerm) {
+                renderMentors(allDashboardMentors);
+                return;
+            }
+
+            const filtered = allDashboardMentors.filter(m =>
+                (m.name || '').toLowerCase().includes(searchTerm) ||
+                (m.specialty || '').toLowerCase().includes(searchTerm)
+            );
+            renderMentors(filtered);
+        }
+
+        function renderMentors(mentors) {
+            const container = document.getElementById('dashboard-mentors-grid');
+            if (!container) return;
+            container.innerHTML = '';
+
+            if (mentors.length === 0) {
+                container.innerHTML = '<div class="col-span-full text-center text-gray-400 py-10 bg-[#131A2A] rounded-2xl border border-white/5">No mentors found matching your filters. <button onclick="clearFilters()" class="text-[#F5C97A] ml-2 hover:underline">Clear Filters</button></div>';
+                return;
+            }
+
+            // Currency helper for dashboard cards
+            const dashCurrencyMap = {
+                'USA': { code: 'USD', symbol: '$', rate: 134 },
+                'UK': { code: 'GBP', symbol: '£', rate: 170 },
+                'Canada': { code: 'CAD', symbol: 'C$', rate: 98 },
+                'France': { code: 'EUR', symbol: '€', rate: 146 },
+                'Germany': { code: 'EUR', symbol: '€', rate: 146 },
+            };
+
+            mentors.forEach(mentor => {
+                const card = document.createElement('div');
+                card.className = 'bg-[#131A2A] border border-white/5 rounded-2xl flex flex-col items-center transition-transform hover:-translate-y-1 hover:border-[#F5C97A]/40 shadow-lg group overflow-hidden relative fade-in';
+
+                let avatarSrc = mentor.avatar;
+                if (!avatarSrc) {
+                    const init = mentor.name ? decodeURIComponent(mentor.name).charAt(0).toUpperCase() : 'U';
+                    avatarSrc = `https://ui-avatars.com/api/?name=${init}&background=random&color=fff&size=150`;
+                }
+
+                const flagMap = { 'France': '🇫🇷', 'Germany': '🇩🇪', 'Canada': '🇨🇦', 'UK': '🇬🇧', 'USA': '🇺🇸' };
+                const cFlag = flagMap[mentor.country] || '';
+                const mCurrency = dashCurrencyMap[mentor.country] || { code: 'USD', symbol: '$', rate: 134 };
+                const mRate = mentor.hourlyRate || 15;
+                const mDzd = Math.round(mRate * mCurrency.rate).toLocaleString('fr-DZ');
+
+                card.innerHTML = `
+                        <!-- Card Header & Trust Layer Badges -->
+                        <div class="relative w-full h-32 bg-gradient-to-r from-[#1A233A] to-[#0B0F19] rounded-t-xl overflow-hidden mb-12">
+                            <div class="absolute inset-0 opacity-10" style="background-image: radial-gradient(circle at 2px 2px, white 1px, transparent 0); background-size: 16px 16px;"></div>
+                            
+                            <!-- Badges -->
+                            <div class="absolute top-3 right-3 flex flex-col gap-2 items-end">
+                                ${mentor.isDocumentVerified ? `
+                                <div class="bg-green-500/20 backdrop-blur-md border border-green-500/30 text-green-400 text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-lg border">
+                                    <i data-lucide="shield-check" class="w-3 h-3"></i> Verified
+                                </div>` : ''}
+                                
+                                ${mentor.reviewsCount >= 10 && mentor.rating == 5.0 ? `
+                                <div class="bg-gradient-to-r from-purple-600/80 to-pink-600/80 backdrop-blur-md border border-purple-400/30 text-white text-[10px] font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-lg">
+                                    <i data-lucide="award" class="w-3 h-3 text-yellow-300"></i> Top Mentor
+                                </div>` : ''}
+                            </div>
+                        </div>
+
+                        <!-- Avatar -->
+                        <div class="absolute mt-10 w-20 h-20 rounded-full border-4 border-[#131A2A] overflow-hidden shadow-xl z-10 group-hover:border-[#F5C97A] transition-colors">
+                            <img src="${avatarSrc}" alt="${mentor.name}" class="w-full h-full object-cover bg-white">
+                        </div>
+
+                        <!-- Content -->
+                        <div class="px-5 pb-5 pt-2 w-full flex-1 flex flex-col">
+                            <div class="text-center mb-4">
+                                <h4 class="text-lg font-bold text-white mb-1 flex items-center justify-center gap-1 truncate w-full">
+                                    ${mentor.name} <span class="text-sm">${cFlag}</span>
+                                </h4>
+                                <p class="text-xs text-[#F5C97A] font-medium truncate">${mentor.specialty || 'General Mentor'}</p>
+                            </div>
+
+                            <!-- Stats Row -->
+                            <div class="flex items-center justify-between py-2.5 border-y border-white/5 mb-4">
+                                <div class="text-center w-1/3 border-r border-white/5">
+                                    <div class="text-[10px] text-gray-500 mb-0.5 uppercase tracking-wider font-semibold">Country</div>
+                                    <div class="text-xs font-semibold text-white truncate px-1">${mentor.country || 'N/A'}</div>
+                                </div>
+                                <div class="text-center w-1/3 border-r border-white/5">
+                                    <div class="text-[10px] text-gray-500 mb-0.5 uppercase tracking-wider font-semibold">Rating</div>
+                                    <div class="text-xs font-semibold text-white flex items-center justify-center gap-0.5">
+                                        <i data-lucide="star" class="w-3 h-3 text-[#F5C97A] fill-current"></i>
+                                        ${mentor.rating || 'New'}
+                                    </div>
+                                </div>
+                                <div class="text-center w-1/3">
+                                    <div class="text-[10px] text-gray-500 mb-0.5 uppercase tracking-wider font-semibold">Rate/hr</div>
+                                    <div class="text-[11px] font-bold text-[#F5C97A]">${mDzd} DZD</div>
+                                    <div class="text-[10px] text-gray-500">${mCurrency.symbol}${mRate} ${mCurrency.code}</div>
+                                </div>
+                            </div>
+
+                            <!-- Languages -->
+                            <div class="mb-4 flex flex-wrap justify-center gap-1">
+                                ${(mentor.languages && mentor.languages.length > 0 ? mentor.languages : ['English']).map(l =>
+                    `<span class="text-[10px] bg-[#0B0F19] text-gray-300 px-2 py-0.5 rounded-sm border border-white/5">${l}</span>`
+                ).join('')}
+                            </div>
+                            
+                            <!-- Session Offer -->
+                            <div class="mt-auto mb-4 text-center">
+                                ${mentor.freeIntroSession !== false ? `
+                                    <span class="inline-flex items-center gap-1 text-[11px] text-green-400 bg-green-500/10 px-2.5 py-1 rounded-md border border-green-500/20 font-medium">
+                                        <i data-lucide="gift" class="w-3 h-3"></i> 1st Session Free
+                                    </span>
+                                ` : '<div class="h-[26px]"></div>'}
+                            </div>
+
+                            <!-- CTA -->
+                            <button onclick="document.getElementById('nav-bookings').click()" class="w-full py-2 bg-[#F5C97A] hover:bg-[#f3bc58] text-[#0B0F19] text-sm font-bold rounded-xl transition-all shadow-[0_0_15px_rgba(245,201,122,0.15)] group-hover:shadow-[0_0_20px_rgba(245,201,122,0.3)] group-hover:-translate-y-0.5 transform flex items-center justify-center gap-2">
+                                Book Session
+                            </button>
+                        </div>
+                `;
+                container.appendChild(card);
+            });
+
+            // Re-bind icons
+            if (window.lucide) {
+                setTimeout(() => lucide.createIcons(), 10);
+            }
+        }
+
+        function clearFilters() {
+            if (document.getElementById('filter-country')) document.getElementById('filter-country').value = '';
+            if (document.getElementById('filter-specialty')) document.getElementById('filter-specialty').value = '';
+            if (document.getElementById('filter-language')) document.getElementById('filter-language').value = '';
+            if (document.getElementById('search-mentor-name')) document.getElementById('search-mentor-name').value = '';
+            fetchDashboardMentors();
+        }
+
+        // Fetch initially when explore tab is clicked
+        const exploreBtn = document.getElementById('nav-explore');
+        if (exploreBtn) {
+            exploreBtn.addEventListener('click', () => {
+                if (allDashboardMentors.length === 0) {
+                    fetchDashboardMentors();
+                }
+            });
+        }
+
+        // ==========================================
+        // REAL-TIME API SYNC
+        // ==========================================
+        
+        let token = localStorage.getItem('abroadly_token');
+        let currentUser = JSON.parse(localStorage.getItem('abroadly_user') || '{}');
+        let currentChatUserId = null;
+
+        async function loadChatContacts() {
+            if (!token) return;
+            const container = document.getElementById('chat-contacts-list');
+            try {
+                const res = await fetch('/api/messages/conversations', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const contacts = await res.json();
+                
+                if (contacts.length === 0) {
+                    container.innerHTML = '<div class="p-4 text-center text-sm text-gray-500">No active conversations.</div>';
+                    return;
+                }
+
+                container.innerHTML = contacts.map(c => `
+                    <div onclick="startChat('${c._id}', '${c.name}', '${c.avatar}', ${c.isOnline ? 'true' : 'false'})" class="p-4 border-b border-white/5 hover:bg-white/5 cursor-pointer flex items-center gap-3 relative transition-colors ${currentChatUserId === c._id ? 'bg-white/5' : ''}">
+                        ${currentChatUserId === c._id ? '<div class="absolute left-0 top-0 bottom-0 w-1 bg-indigo-500"></div>' : ''}
+                        <div class="relative w-12 h-12 rounded-full overflow-hidden border border-white/10 flex-shrink-0">
+                            <img src="${c.avatar}" class="w-full h-full object-cover">
+                            ${c.isOnline ? '<div class="absolute bottom-0 right-0 w-3 h-3 bg-green-500 rounded-full border-2 border-[#131A2A]"></div>' : ''}
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="flex justify-between items-baseline mb-1">
+                                <h4 class="font-semibold text-white truncate text-sm">${c.name}</h4>
+                            </div>
+                            <p class="text-xs text-indigo-400 font-medium truncate">${c.role}</p>
+                        </div>
+                    </div>
+                `).join('');
+            } catch(e) {
+                console.error("Failed to load contacts", e);
+            }
+        }
+
+        function startChat(studentId, studentName, studentAvatar, isOnline = false) {
+            currentChatUserId = studentId;
+            showPage('messages');
+            loadChatContacts(); // refresh active state
+            
+            document.getElementById('chat-header').classList.remove('hidden');
+            document.getElementById('active-chat-name').innerText = studentName;
+            document.getElementById('active-chat-avatar').src = studentAvatar;
+            document.getElementById('active-chat-status').innerText = isOnline ? 'Online' : 'Offline';
+
+            // Load initial messages (new ones arrive instantly via socket)
+            loadChatMessages();
+        }
+
+        async function loadChatMessages() {
+            if (!currentChatUserId || !token) return;
+            const container = document.getElementById('chat-messages-container');
+            
+            try {
+                const res = await fetch(`/api/messages/${currentChatUserId}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const messages = await res.json();
+                
+                if (messages.length === 0) {
+                    container.innerHTML = '<div class="text-center text-gray-500 mt-10">Waiting for a message...</div>';
+                    return;
+                }
+
+                container.innerHTML = messages.map(msg => {
+                    const isMe = msg.sender === currentUser._id;
+                    const date = new Date(msg.timestamp);
+                    const timeStr = date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+                    if (isMe) {
+                        return `
+                            <div class="flex justify-end fade-in">
+                                <div class="max-w-[70%]">
+                                    <div class="bg-indigo-600 text-white p-3 rounded-2xl rounded-tr-none shadow-md text-sm">
+                                        ${msg.content}
+                                    </div>
+                                    <p class="text-[10px] text-gray-500 mt-1 text-right">${timeStr} ${msg.isRead ? '<i data-lucide="check-check" class="w-3 h-3 inline text-blue-400"></i>' : '<i data-lucide="check" class="w-3 h-3 inline"></i>'}</p>
+                                </div>
+                            </div>
+                        `;
+                    } else {
+                        return `
+                            <div class="flex justify-start fade-in">
+                                <div class="flex items-end gap-2 max-w-[70%]">
+                                    <div>
+                                        <div class="bg-[#1A233A] border border-white/5 text-gray-200 p-3 rounded-2xl rounded-tl-none shadow-md text-sm">
+                                            ${msg.content}
+                                        </div>
+                                        <p class="text-[10px] text-gray-500 mt-1">${timeStr}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        `;
+                    }
+                }).join('');
+                
+                lucide.createIcons();
+            } catch (err) {
+                console.error('Failed to load messages', err);
+            }
+        }
+
+        async function sendChatMessage() {
+            if (!currentChatUserId || !token) return;
+            const input = document.getElementById('chat-input-field');
+            const text = input.value.trim();
+            if(!text) return;
+            
+            input.value = ''; // clear immediately
+            
+            try {
+                await fetch('/api/messages', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ receiverId: currentChatUserId, content: text })
+                });
+                loadChatMessages(); // refresh instantly
+            } catch(err) {
+                console.error("Failed to send message", err);
+            }
+        }
+
+        // ====================================================
+        // FULL BUTTON INTERACTIVITY
+        // ====================================================
+
+        // --- BOOKINGS TABS ---
+        function switchBookingTab(tab) {
+            document.querySelectorAll('.booking-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[id^="booking-tab-"]').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('text-gray-500');
+            });
+            const content = document.getElementById(`booking-content-${tab}`);
+            const tabBtn = document.getElementById(`booking-tab-${tab}`);
+            if (content) content.classList.remove('hidden');
+            if (tabBtn) { tabBtn.classList.add('tab-active'); tabBtn.classList.remove('text-gray-500'); }
+            loadMentorBookings(tab);
+        }
+
+        function renderMentorBookingCard(booking, currentTab) {
+            const student = booking.student || {};
+            const when = booking.scheduledAt ? new Date(booking.scheduledAt).toLocaleString() : 'Scheduling in progress';
+            const badgeMap = {
+                pending: 'bg-yellow-500/10 text-yellow-400 border-yellow-500/20',
+                accepted: 'bg-green-500/10 text-green-400 border-green-500/20',
+                waitlist: 'bg-purple-500/10 text-purple-400 border-purple-500/20',
+                completed: 'bg-blue-500/10 text-blue-400 border-blue-500/20',
+                rejected: 'bg-red-500/10 text-red-400 border-red-500/20',
+                cancelled: 'bg-red-500/10 text-red-400 border-red-500/20'
+            };
+            const canReschedule = ['pending', 'accepted', 'waitlist'].includes(String(booking.status || ''));
+            const actions = currentTab === 'pending'
+                ? `<div class="flex gap-2 mt-3">
+                        <button onclick="updateBookingStatus('${booking._id}','accepted')" class="px-3 py-1.5 bg-[#F5C97A] text-[#0B0F19] text-xs font-bold rounded-lg">Accept</button>
+                        <button onclick="updateBookingStatus('${booking._id}','waitlist')" class="px-3 py-1.5 bg-white/10 text-white text-xs rounded-lg border border-white/10">Waitlist</button>
+                        ${canReschedule ? `<button onclick="proposeNewTime('${booking._id}')" class="px-3 py-1.5 bg-white/10 text-white text-xs rounded-lg border border-white/10">Propose New Time</button>` : ''}
+                   </div>`
+                : (canReschedule ? `<div class="flex gap-2 mt-3"><button onclick="proposeNewTime('${booking._id}')" class="px-3 py-1.5 bg-white/10 text-white text-xs rounded-lg border border-white/10">Propose New Time</button></div>` : '');
+            return `
+                <div class="bg-[#131A2A] border border-white/10 rounded-2xl p-5">
+                    <div class="flex items-center gap-4">
+                        <div class="w-12 h-12 rounded-xl overflow-hidden border border-white/10 shrink-0">
+                            <img src="${student.avatar || 'https://ui-avatars.com/api/?name=S&background=random&color=fff&size=150'}" class="w-full h-full object-cover">
+                        </div>
+                        <div class="flex-1 min-w-0">
+                            <div class="font-semibold text-white truncate">${booking.title || 'Mentorship Session'}</div>
+                            <div class="text-sm text-gray-400 truncate">Student: ${student.name || 'Student'} • ${when}</div>
+                        </div>
+                        <span class="px-3 py-1 text-xs font-bold rounded-full border ${badgeMap[booking.status] || 'bg-white/10 text-white border-white/20'}">${booking.status}</span>
+                    </div>
+                    ${actions}
+                </div>
+            `;
+        }
+
+        async function loadMentorBookings(tab = 'upcoming') {
+            const content = document.getElementById(`booking-content-${tab}`);
+            if (!content || !token) return;
+            content.innerHTML = '<p class="text-gray-500">Loading bookings...</p>';
+            try {
+                const res = await fetch('/api/bookings/me', {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to fetch bookings');
+                const list = Array.isArray(data[tab]) ? data[tab] : [];
+                if (!list.length) {
+                    content.innerHTML = '<p class="text-gray-500">No bookings in this section yet.</p>';
+                    return;
+                }
+                content.innerHTML = `<div class="space-y-3">${list.map((b) => renderMentorBookingCard(b, tab)).join('')}</div>`;
+            } catch (error) {
+                console.error(error);
+                content.innerHTML = '<p class="text-red-400">Failed to load bookings from database.</p>';
+            }
+        }
+
+        async function updateBookingStatus(bookingId, status) {
+            if (!token) return;
+            try {
+                const res = await fetch(`/api/bookings/${bookingId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to update booking');
+                showToast('✅ Booking updated.', 'check-circle');
+                switchBookingTab(status === 'accepted' ? 'upcoming' : 'pending');
+            } catch (error) {
+                showToast(error.message || 'Failed to update booking', 'alert-circle');
+            }
+        }
+
+        // --- IMPACT TABS ---
+        function switchImpactTab(tab) {
+            document.querySelectorAll('.impact-content').forEach(el => el.classList.add('hidden'));
+            document.querySelectorAll('[id^="impact-tab-"]').forEach(el => {
+                el.classList.remove('tab-active');
+                el.classList.add('text-gray-500');
+            });
+            const content = document.getElementById(`impact-content-${tab}`);
+            const tabBtn = document.getElementById(`impact-tab-${tab}`);
+            if (content) content.classList.remove('hidden');
+            if (tabBtn) { tabBtn.classList.add('tab-active'); tabBtn.classList.remove('text-gray-500'); }
+        }
+
+        // --- NOTIFICATIONS tab filtering ---
+        function setupNotificationTabs() {
+            const tabs = document.querySelectorAll('#page-notifications .flex.items-center.gap-6 button');
+            tabs.forEach(tab => {
+                tab.addEventListener('click', function () {
+                    tabs.forEach(t => {
+                        t.classList.remove('tab-active');
+                        t.classList.add('text-gray-500');
+                    });
+                    this.classList.add('tab-active');
+                    this.classList.remove('text-gray-500');
+                    showToast(`Showing: ${this.textContent.trim()} notifications`, 'filter');
+                });
+            });
+        }
+
+        
+        // ============================================
+        // REAL WALLET/EARNINGS FETCH (NEW)
+        // ============================================
+        async function loadMentorEarnings() {
+            const token = localStorage.getItem('abroadly_token');
+            if(!token) return;
+            try {
+                const res = await fetch('/api/finance/summary', { headers: { 'Authorization': 'Bearer ' + token } });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Failed to load finance summary');
+
+                const availableEl = document.getElementById('earnings-available-display');
+                const lifetimeEl = document.getElementById('earnings-lifetime-display');
+                const pendingEl = document.getElementById('earnings-pending-clearance-display');
+                const tableBody = document.getElementById('mentor-payments-tbody');
+
+                if (availableEl) {
+                    const amount = Number(data.metrics?.availableForWithdrawalDZD || 0);
+                    availableEl.innerHTML = `${amount.toLocaleString('fr-DZ')} <span class="text-2xl text-[#F5C97A]">DZD</span>`;
+                }
+                if (lifetimeEl) lifetimeEl.textContent = `${Number(data.metrics?.totalIncomeDZD || 0).toLocaleString('fr-DZ')} DZD`;
+                if (pendingEl) pendingEl.textContent = `${Number(data.metrics?.pendingClearanceDZD || 0).toLocaleString('fr-DZ')} DZD`;
+
+                if (tableBody) {
+                    const rows = Array.isArray(data.payments) ? data.payments : [];
+                    if (!rows.length) {
+                        tableBody.innerHTML = '<tr><td colspan="4" class="px-6 py-6 text-center text-gray-500">No payment history yet.</td></tr>';
+                    } else {
+                        tableBody.innerHTML = rows.slice(0, 30).map((payment) => {
+                            const amount = Number(payment.mentorNetAmountDZD || payment.amountDZD || 0);
+                            const sign = ['released', 'completed'].includes(String(payment.status)) ? '+' : '';
+                            const statusClass = payment.status === 'released' || payment.status === 'completed'
+                                ? 'bg-green-500/10 text-green-400 border-green-500/20'
+                                : payment.status === 'escrow_hold'
+                                    ? 'bg-yellow-500/10 text-yellow-300 border-yellow-500/20'
+                                    : 'bg-blue-500/10 text-blue-400 border-blue-500/20';
+                            const description = payment.booking?.title || payment.metadata?.title || payment.type || 'Payment';
+                            return `<tr class="hover:bg-white/5 transition-colors">
+                                <td class="px-6 py-4 text-gray-500">${new Date(payment.createdAt).toLocaleDateString()}</td>
+                                <td class="px-6 py-4">${description}</td>
+                                <td class="px-6 py-4 font-semibold text-white">${sign}${amount.toLocaleString('fr-DZ')} DZD</td>
+                                <td class="px-6 py-4"><span class="px-3 py-1 ${statusClass} rounded-full text-xs font-bold border">${payment.status}</span></td>
+                            </tr>`;
+                        }).join('');
+                    }
+                }
+            } catch(e) { console.error('Failed to load mentor earnings', e); }
+        }
+        
+        // Add to DOMContentLoaded
+        document.addEventListener('DOMContentLoaded', () => {
+            setTimeout(loadMentorEarnings, 1000);
+        });
+
+        // --- MARK ALL AS READ ---
+        async function markAllRead() {
+            const t = localStorage.getItem('abroadly_token');
+            if (!t) return;
+            try {
+                const r = await fetch('/api/notifications/mark-all-read', {
+                    method: 'PUT',
+                    headers: { 'Authorization': 'Bearer ' + t }
+                });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.error || 'Failed to mark notifications as read.');
+                await Promise.all([loadMentorNotifications(), refreshNotificationUnread()]);
+                showToast('✅ All notifications marked as read', 'check-check');
+            } catch (error) {
+                showToast(error.message || 'Failed to mark notifications.', 'alert-circle');
+            }
+        }
+
+        // --- ACCEPT SESSION ---
+        function acceptSession(btn) {
+            const card = btn.closest('div.rounded-2xl') || btn.closest('[class*="rounded-2xl"]');
+            btn.innerHTML = '✅ Accepted!';
+            btn.disabled = true;
+            btn.classList.replace('bg-[#F5C97A]', 'bg-green-500/30');
+            btn.classList.add('text-green-400');
+            if (card) {
+                const dot = card.querySelector('.animate-pulse');
+                if (dot) dot.style.display = 'none';
+            }
+            showToast('🎉 Session accepted! Check your Bookings tab.', 'calendar-check');
+            switchBookingTab('upcoming');
+            setTimeout(() => showPage('bookings'), 1500);
+        }
+
+        // --- PROPOSE NEW TIME ---
+        async function proposeNewTime(bookingId) {
+            const raw = window.prompt('Enter new date/time (YYYY-MM-DDTHH:mm)');
+            if (!raw) return;
+            const when = new Date(raw);
+            if (Number.isNaN(when.getTime())) return showToast('Invalid date format.', 'alert-circle');
+            try {
+                const res = await fetch(`/api/bookings/${bookingId}/details`, {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + token },
+                    body: JSON.stringify({ scheduledAt: when.toISOString() })
+                });
+                const data = await res.json();
+                if (!res.ok) throw new Error(data.error || 'Could not update booking schedule.');
+                showToast('📅 Booking schedule updated.', 'calendar-check');
+                loadMentorBookings('upcoming');
+                loadMentorCalendarView();
+            } catch (error) {
+                showToast(error.message || 'Failed to update booking.', 'alert-circle');
+            }
+        }
+
+        function downloadPaymentsCsv() {
+            const auth = localStorage.getItem('abroadly_token');
+            if (!auth) return;
+            fetch('/api/payments/me/export.csv', { headers: { 'Authorization': 'Bearer ' + auth } })
+                .then((res) => {
+                    if (!res.ok) throw new Error('Could not export CSV.');
+                    return res.blob();
+                })
+                .then((blob) => {
+                    const url = URL.createObjectURL(blob);
+                    const link = document.createElement('a');
+                    link.href = url;
+                    link.download = 'abroadly-payments.csv';
+                    link.click();
+                    URL.revokeObjectURL(url);
+                    showToast('📥 CSV downloaded!', 'download');
+                })
+                .catch(() => showToast('Failed to export CSV.', 'alert-circle'));
+        }
+
+        // --- NOTIFICATIONS: ALLOW ---
+        function setupNotificationButtons() {
+            // Allow notification button
+            const allowBtn = document.querySelector('#page-bookings .bg-\[\#F5C97A\]\/10 button.font-bold');
+            if (allowBtn) {
+                allowBtn.addEventListener('click', () => {
+                    if ('Notification' in window) {
+                        Notification.requestPermission().then(p => {
+                            showToast(p === 'granted' ? '🔔 Notifications enabled!' : '❌ Permission denied', p === 'granted' ? 'bell' : 'bell-off');
+                        });
+                    } else {
+                        showToast('ℹ️ Notifications not supported in this browser.', 'info');
+                    }
+                });
+            }
+            // Dismiss banner
+            const dismissBtn = document.querySelector('#page-bookings .bg-\[\#F5C97A\]\/10 button:last-child');
+            if (dismissBtn) {
+                dismissBtn.addEventListener('click', () => {
+                    const banner = document.querySelector('#page-bookings .bg-\[\#F5C97A\]\/10.border');
+                    if (banner) banner.style.display = 'none';
+                });
+            }
+        }
+
+        // --- HEADER: BOOK SESSION BUTTON ---
+        const headerBookBtn = document.querySelector('header button.bg-\[\#F5C97A\]');
+        if (headerBookBtn) {
+            headerBookBtn.addEventListener('click', () => {
+                showPage('explore');
+                fetchDashboardMentors();
+            });
+        }
+
+        // --- HEADER: SEARCH BAR ---
+        const headerSearch = document.querySelector('header input[type="text"]');
+        if (headerSearch) {
+            headerSearch.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    const val = e.target.value.trim();
+                    if (val) {
+                        showPage('explore');
+                        if (allDashboardMentors.length === 0) {
+                            fetchDashboardMentors().then(() => {
+                                document.getElementById('search-mentor-name').value = val;
+                                filterMentorsByName();
+                            });
+                        } else {
+                            document.getElementById('search-mentor-name').value = val;
+                            filterMentorsByName();
+                        }
+                    }
+                }
+            });
+        }
+
+        // --- AI INPUT: SEND BUTTON ---
+        const aiInput = document.querySelector('#page-home input[type="text"]');
+        const aiSendBtn = document.querySelector('#page-home button i[data-lucide="send"]')?.closest('button');
+        if (aiSendBtn && aiInput) {
+            aiSendBtn.addEventListener('click', () => {
+                const val = aiInput.value.trim();
+                if (val) {
+                    showToast('🤖 Looking for matching mentors...', 'search');
+                    aiInput.value = '';
+                    setTimeout(() => {
+                        showPage('explore');
+                        fetchDashboardMentors();
+                    }, 800);
+                } else {
+                    showToast('Please type a question first.', 'info');
+                }
+            });
+            aiInput.addEventListener('keydown', (e) => { if (e.key === 'Enter') aiSendBtn.click(); });
+        }
+
+        // --- SUGGESTION CHIPS ---
+        document.querySelectorAll('#page-home .chip').forEach(chip => {
+            chip.addEventListener('click', function () {
+                showPage('explore');
+                fetchDashboardMentors();
+                showToast(`🔍 Searching: ${this.innerText.trim().slice(0, 30)}...`, 'search');
+            });
+        });
+
+        // --- INVITE BUTTON ---
+        const inviteBtn = document.querySelector('#page-home button i[data-lucide="user-plus"]')?.closest('button');
+        if (inviteBtn) {
+            inviteBtn.addEventListener('click', () => {
+                const link = window.location.origin + '/signup.html';
+                const msg = `Join Abroadly – Connect with verified mentors for your study abroad journey!\n${link}`;
+                if (navigator.share) {
+                    navigator.share({ title: 'Abroadly', text: msg, url: link });
+                } else {
+                    navigator.clipboard.writeText(msg);
+                    showToast('📋 Invite link copied to clipboard!', 'copy');
+                }
+            });
+        }
+
+        // --- SHARE Button (Impact section) ---
+        const shareBtn = document.querySelector('#page-home button i[data-lucide="share-2"]')?.closest('button');
+        if (shareBtn) {
+            shareBtn.addEventListener('click', () => {
+                navigator.clipboard.writeText('Check out my impact on Abroadly! ' + window.location.origin);
+                showToast('📋 Impact link copied!', 'share-2');
+            });
+        }
+
+        // --- EARNINGS: WITHDRAW FUNDS ---
+        const withdrawBtn = document.querySelector('#page-earnings button i[data-lucide="arrow-up-right"]')?.closest('button');
+        if (withdrawBtn) {
+            withdrawBtn.addEventListener('click', () => {
+                const modal = `
+                    <div id="withdraw-modal" style="position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.8);backdrop-filter:blur(4px);display:flex;align-items:center;justify-content:center;">
+                        <div style="background:#131A2A;border:1px solid rgba(245,201,122,0.2);border-radius:18px;padding:1.75rem;max-width:440px;width:90%;">
+                            <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:1.25rem;">💳 Withdraw Funds</h3>
+                            <label style="font-size:0.78rem;color:#9ca3af;display:block;margin-bottom:0.3rem;">Method</label>
+                            <select id="withdraw-method" style="width:100%;padding:0.6rem;background:#1A233A;border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;margin-bottom:1rem;font-family:inherit;outline:none;">
+                                <option>BaridiMob</option>
+                                <option>CCP (La Poste)</option>
+                                <option>Bank Transfer</option>
+                                <option>PayPal</option>
+                            </select>
+                            <label style="font-size:0.78rem;color:#9ca3af;display:block;margin-bottom:0.3rem;">Destination account / number</label>
+                            <input id="withdraw-destination" type="text" placeholder="e.g. 07xxxxxxxx or CCP number" style="width:100%;padding:0.6rem;background:#1A233A;border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;margin-bottom:1rem;font-family:inherit;outline:none;">
+                            <label style="font-size:0.78rem;color:#9ca3af;display:block;margin-bottom:0.3rem;">Amount (DZD) – Min. 5,000</label>
+                            <input id="withdraw-amount" type="number" placeholder="e.g. 10000" min="5000" style="width:100%;padding:0.6rem;background:#1A233A;border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;margin-bottom:1.25rem;font-family:inherit;outline:none;">
+                            <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+                                <button onclick="document.getElementById('withdraw-modal').remove()" style="padding:0.5rem 1rem;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;cursor:pointer;">Cancel</button>
+                                <button onclick="submitPayoutRequest()" style="padding:0.5rem 1rem;background:#F5C97A;border:none;border-radius:10px;color:#0B0F19;font-weight:700;cursor:pointer;">Confirm Withdrawal</button>
+                            </div>
+                        </div>
+                    </div>`;
+                document.body.insertAdjacentHTML('beforeend', modal);
+            });
+        }
+
+        async function submitPayoutRequest() {
+            const t = localStorage.getItem('abroadly_token');
+            if (!t) return;
+            const methodMap = {
+                'BaridiMob': 'baridimob',
+                'CCP (La Poste)': 'ccp',
+                'Bank Transfer': 'bank_transfer',
+                'PayPal': 'paypal'
+            };
+            const selected = document.getElementById('withdraw-method')?.value || 'BaridiMob';
+            const method = methodMap[selected] || 'baridimob';
+            const amountDZD = Number(document.getElementById('withdraw-amount')?.value || 0);
+            const destination = String(document.getElementById('withdraw-destination')?.value || '').trim();
+            try {
+                const r = await fetch('/api/mentor/payout-requests', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': 'Bearer ' + t
+                    },
+                    body: JSON.stringify({ method, amountDZD, destination })
+                });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.error || 'Failed to submit withdrawal request.');
+                document.getElementById('withdraw-modal')?.remove();
+                showToast('💸 Withdrawal request submitted!', 'check-circle');
+                loadMentorEarnings();
+            } catch (error) {
+                showToast(error.message || 'Failed to submit withdrawal request.', 'alert-circle');
+            }
+        }
+
+        // --- EARNINGS: DOWNLOAD CSV ---
+        const csvBtn = document.querySelector('#page-earnings button.hover\\:underline');
+        if (csvBtn && csvBtn.textContent.includes('CSV')) {
+            csvBtn.addEventListener('click', downloadPaymentsCsv);
+        }
+
+        // --- IMPACT EMBED: COPY CODE ---
+        document.querySelectorAll('#page-impact button.text-green-400').forEach(btn => {
+            btn.addEventListener('click', function () {
+                const code = `<iframe src="https://abroadly.dz/embed/availability" width="400" height="300" frameborder="0"></iframe>`;
+                navigator.clipboard.writeText(code);
+                showToast('📋 Embed code copied to clipboard!', 'code');
+            });
+        });
+
+        // --- CALENDAR: LET'S GET STARTED ---
+        const calBtn = document.querySelector('#page-calendar button.bg-\[\#F5C97A\]');
+        if (calBtn) {
+            let calStep = 0;
+            const calSteps = [
+                { title: 'Step 1: Connect Calendar', text: 'Connect your Google Calendar or Outlook to let students see your availability.' },
+                { title: 'Step 2: Set Working Hours', text: 'Define which days and hours you are available for sessions.' },
+                { title: 'Step 3: Set Session Lengths', text: 'Choose from 30, 45, or 60-minute session options.' },
+                { title: '🎉 All Done!', text: 'Your calendar is now live. Students can start booking sessions with you!' },
+            ];
+            calBtn.addEventListener('click', function () {
+                calStep++;
+                if (calStep < calSteps.length) {
+                    const h1 = document.querySelector('#page-calendar h1');
+                    const p = document.querySelector('#page-calendar p.text-gray-400');
+                    if (h1) h1.textContent = calSteps[calStep].title;
+                    if (p) p.textContent = calSteps[calStep].text;
+                    this.textContent = calStep < calSteps.length - 1 ? 'Next →' : 'Finish Setup';
+                    showToast(`Calendar setup: ${calSteps[calStep].title}`, 'calendar');
+                } else {
+                    showToast('🎉 Calendar setup complete!', 'check-circle');
+                    showPage('bookings');
+                }
+            });
+        }
+
+        // --- UPDATE TIMEZONE ---
+        const tzBtn = document.querySelector('#page-bookings p button.text-\[\#F5C97A\]');
+        if (tzBtn) {
+            tzBtn.addEventListener('click', () => {
+                const zones = Intl.supportedValuesOf ? Intl.supportedValuesOf('timeZone') : ['Africa/Algiers', 'Europe/Paris', 'America/New_York'];
+                const select = zones.slice(0, 30).map(z => `<option>${z}</option>`).join('');
+                const modal = `
+                    <div id="tz-modal" style="position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.8);display:flex;align-items:center;justify-content:center;">
+                        <div style="background:#131A2A;border:1px solid rgba(255,255,255,0.1);border-radius:18px;padding:1.75rem;max-width:400px;width:90%;">
+                            <h3 style="font-weight:700;margin-bottom:1rem;">🌍 Update Timezone</h3>
+                            <select id="tz-select" style="width:100%;padding:0.6rem;background:#1A233A;border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;margin-bottom:1rem;font-family:inherit;outline:none;">${select}</select>
+                            <div style="display:flex;gap:0.75rem;justify-content:flex-end;">
+                                <button onclick="document.getElementById('tz-modal').remove()" style="padding:0.5rem 1rem;background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;color:white;cursor:pointer;">Cancel</button>
+                                <button onclick="const tz=document.getElementById('tz-select').value;document.getElementById('tz-modal').remove();showToast('🌍 Timezone updated to '+tz,'clock');" style="padding:0.5rem 1rem;background:#F5C97A;border:none;border-radius:10px;color:#0B0F19;font-weight:700;cursor:pointer;">Save</button>
+                            </div>
+                        </div>
+                    </div>`;
+                document.body.insertAdjacentHTML('beforeend', modal);
+            });
+        }
+
+        // --- MESSAGES: NEW MESSAGE MODAL ---
+        function openNewMessage() {
+            const modal = document.getElementById('new-message-modal');
+            if (!modal) return;
+            modal.classList.remove('hidden');
+            modal.classList.remove('opacity-0');
+            modal.classList.add('opacity-100');
+        }
+        function closeNewMessage() {
+            const modal = document.getElementById('new-message-modal');
+            if (!modal) return;
+            modal.classList.remove('opacity-100');
+            modal.classList.add('opacity-0');
+            setTimeout(() => {
+                if (modal.classList.contains('opacity-0')) modal.classList.add('hidden');
+            }, 180);
+        }
+
+        // --- Initialize all event listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            setupNotificationTabs();
+            setupNotificationButtons();
+            // Wire up notification action buttons (dynamically added HTML)
+        });
+
+        // Observe DOM for dynamic notification accept/propose buttons
+        document.addEventListener('click', function (e) {
+            const btn = e.target.closest('button');
+            if (!btn) return;
+            const text = btn.innerText.trim();
+
+            if (text === 'Accept Session') { acceptSession(btn); }
+            else if (text === 'Propose New Time') {
+                const bookingId = btn.getAttribute('data-booking-id');
+                if (bookingId) proposeNewTime(bookingId);
+            }
+            else if (text === 'Mark all as read' || btn.querySelector('[data-lucide="check-check"]')) {
+                if (btn.closest('#page-notifications')) markAllRead();
+            } else if (text === 'Read Full Review') {
+                const card = btn.closest('[class*="rounded-2xl"]');
+                const existingFull = card && card.querySelector('.full-review');
+                if (!existingFull && card) {
+                    const fullText = document.createElement('p');
+                    fullText.className = 'full-review text-sm text-gray-300 mt-3 p-3 bg-white/5 rounded-lg border border-white/10 italic';
+                    fullText.textContent = '"Tariq is an absolute lifesaver. He completely transformed my letter. Not only did he fix the grammar and structure, but he truly helped me find my own voice. I got accepted to my top choice university. 5 stars is not enough!"';
+                btn.replaceWith(fullText);
+                }
+            }
+        });
+    </script>
+
+    <!-- Socket.io Client -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <!-- ============================================
+         WebRTC CALL ENGINE — MENTOR SIDE
+         ============================================ -->
+    <script>
+    const socket = io({ path: '/socket.io' });
+    const _mToken = localStorage.getItem('abroadly_token');
+    const _mUser = JSON.parse(localStorage.getItem('abroadly_user') || '{}');
+
+    socket.on('connect', () => {
+        if (_mToken) socket.emit('register', _mToken);
+    });
+
+    socket.on('chat-message', (message) => {
+        if (!currentChatUserId) return;
+        const isCurrentThread =
+            (message.sender === currentChatUserId && message.receiver === currentUser._id) ||
+            (message.sender === currentUser._id && message.receiver === currentChatUserId);
+        if (isCurrentThread) loadChatMessages();
+    });
+
+    socket.on('dashboard-refresh', () => {
+        if (typeof loadMentorBookings === 'function') loadMentorBookings('pending');
+        if (typeof loadMentorCalendarView === 'function') loadMentorCalendarView();
+        if (typeof loadMentorGroupList === 'function') loadMentorGroupList();
+        if (typeof loadMentorNotifications === 'function') loadMentorNotifications();
+        if (typeof refreshMentorUnread === 'function') refreshMentorUnread();
+    });
+
+    // State
+    let mPC = null;
+    let mLocalStream = null;
+    let mCallPartnerId = null;
+    let mCallType = 'video';
+
+    const STUN = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+
+    // ─── Incoming call from user ────────────────────────────
+    socket.on('incoming-call', async ({ callerId, callerName, callType, offer }) => {
+        mCallPartnerId = callerId;
+        mCallType = callType;
+
+        // Show beautiful incoming call notification
+        document.getElementById('incoming-caller-name').textContent = callerName;
+        document.getElementById('incoming-call-type').textContent = callType === 'video' ? '📹 Video Call' : '📞 Audio Call';
+        document.getElementById('incoming-call-notif').classList.remove('hidden');
+
+        // Store offer for when mentor accepts
+        window._pendingOffer = offer;
+    });
+
+    // ─── Mentor accepts call ────────────────────────────────
+    async function acceptIncomingCall() {
+        document.getElementById('incoming-call-notif').classList.add('hidden');
+        try {
+            const constraints = mCallType === 'video'
+                ? { video: true, audio: true }
+                : { video: false, audio: true };
+            mLocalStream = await navigator.mediaDevices.getUserMedia(constraints);
+            document.getElementById('m-local-video').srcObject = mLocalStream;
+
+            openMentorCallOverlay(mCallType);
+
+            mPC = new RTCPeerConnection(STUN);
+            mLocalStream.getTracks().forEach(t => mPC.addTrack(t, mLocalStream));
+
+            mPC.onicecandidate = ({ candidate }) => {
+                if (candidate && mCallPartnerId) {
+                    socket.emit('ice-candidate', { targetUserId: mCallPartnerId, candidate });
+                }
+            };
+
+            mPC.ontrack = (event) => {
+                const rv = document.getElementById('m-remote-video');
+                if (rv.srcObject !== event.streams[0]) rv.srcObject = event.streams[0];
+                updateMentorCallStatus('🟢 Connected');
+            };
+
+            await mPC.setRemoteDescription(new RTCSessionDescription(window._pendingOffer));
+            const answer = await mPC.createAnswer();
+            await mPC.setLocalDescription(answer);
+
+            socket.emit('call-accepted', { targetUserId: mCallPartnerId, answer });
+        } catch (err) {
+            console.error('Mentor accept call error', err);
+            hangUpMentor();
+        }
+    }
+
+    // ─── Mentor declines call ───────────────────────────────
+    function declineIncomingCall() {
+        document.getElementById('incoming-call-notif').classList.add('hidden');
+        socket.emit('call-declined', { targetUserId: mCallPartnerId });
+        mCallPartnerId = null;
+    }
+
+    // ─── ICE Candidates ────────────────────────────────────
+    socket.on('ice-candidate', async ({ candidate }) => {
+        if (mPC && candidate) {
+            try { await mPC.addIceCandidate(new RTCIceCandidate(candidate)); }
+            catch (e) { console.error('ICE err', e); }
+        }
+    });
+
+    // ─── User ended call ───────────────────────────────────
+    socket.on('call-ended', () => {
+        hangUpMentor(true);
+    });
+
+    // ─── Hang Up (Mentor) ──────────────────────────────────
+    function hangUpMentor(skipEarnings = false) {
+        if (mPC) { mPC.close(); mPC = null; }
+        if (mLocalStream) { mLocalStream.getTracks().forEach(t => t.stop()); mLocalStream = null; }
+        if (mCallPartnerId) socket.emit('end-call', { targetUserId: mCallPartnerId });
+        document.getElementById('m-call-overlay').classList.add('hidden');
+        const rv = document.getElementById('m-remote-video');
+        if (rv) rv.srcObject = null;
+
+        mCallPartnerId = null;
+    }
+
+    // ─── Open call overlay ─────────────────────────────────
+    function updateMentorCallStatus(text) {
+        const primary = document.getElementById('m-call-status');
+        const secondary = document.getElementById('m-call-status-top');
+        if (primary) primary.textContent = text;
+        if (secondary) secondary.textContent = text;
+    }
+
+    function openMentorCallOverlay(type) {
+        document.getElementById('m-call-overlay').classList.remove('hidden');
+        updateMentorCallStatus('Connecting…');
+        if (type === 'audio') {
+            document.getElementById('m-remote-video').style.display = 'none';
+            document.getElementById('m-audio-icon').classList.remove('hidden');
+        } else {
+            document.getElementById('m-remote-video').style.display = 'block';
+            document.getElementById('m-audio-icon').classList.add('hidden');
+        }
+    }
+
+    // ─── Controls ─────────────────────────────────────────
+    let mMicMuted = false, mCamOff = false;
+    function toggleMentorMic() {
+        if (!mLocalStream) return;
+        mMicMuted = !mMicMuted;
+        mLocalStream.getAudioTracks().forEach(t => t.enabled = !mMicMuted);
+        document.getElementById('m-btn-mic').innerHTML = mMicMuted
+            ? '<i data-lucide="mic-off" class="w-5 h-5"></i>' : '<i data-lucide="mic" class="w-5 h-5"></i>';
+        lucide.createIcons();
+    }
+    function toggleMentorCam() {
+        if (!mLocalStream) return;
+        mCamOff = !mCamOff;
+        mLocalStream.getVideoTracks().forEach(t => t.enabled = !mCamOff);
+        document.getElementById('m-btn-cam').innerHTML = mCamOff
+            ? '<i data-lucide="camera-off" class="w-5 h-5"></i>' : '<i data-lucide="camera" class="w-5 h-5"></i>';
+        lucide.createIcons();
+    }
+    </script>
+
+    <script>
+        async function initMentorSettings() {
+            const t = localStorage.getItem('abroadly_token');
+            if (!t) return;
+            try {
+                const r = await fetch('/api/mentor/me', { headers: { 'Authorization': 'Bearer ' + t } });
+                const u = await r.json();
+                if (r.ok && document.getElementById('mentor-hourly-input')) {
+                    document.getElementById('mentor-hourly-input').value = u.hourlyRate != null ? u.hourlyRate : '';
+                }
+            } catch (e) {}
+            loadMentorGroupList();
+        }
+        async function saveMentorHourlyRate() {
+            const t = localStorage.getItem('abroadly_token');
+            const v = document.getElementById('mentor-hourly-input');
+            if (!t || !v) return;
+            const hourlyRate = Number(v.value);
+            if (!hourlyRate || hourlyRate < 1) { showToast('Enter a valid price (DZD).', 'info'); return; }
+            try {
+                const r = await fetch('/api/mentor/update-price', {
+                    method: 'PUT',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+                    body: JSON.stringify({ hourlyRate })
+                });
+                const d = await r.json();
+                if (r.ok) showToast('Session price saved.', 'check-circle');
+                else showToast(d.error || 'Failed', 'alert-circle');
+            } catch (e) { showToast('Network error', 'alert-circle'); }
+        }
+        async function mentorCreateGroup(ev) {
+            ev.preventDefault();
+            const t = localStorage.getItem('abroadly_token');
+            const title = document.getElementById('g-title').value.trim();
+            const when = document.getElementById('g-when').value;
+            const maxSpots = document.getElementById('g-seats').value;
+            const durationMinutes = document.getElementById('g-dur').value;
+            if (!t || !title || !when) return;
+            try {
+                const r = await fetch('/api/mentor/group-sessions', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Authorization': 'Bearer ' + t },
+                    body: JSON.stringify({ title, scheduledAt: new Date(when).toISOString(), maxSpots, durationMinutes, goalType: 'Group' })
+                });
+                const d = await r.json();
+                if (r.ok) { showToast('Group session created.', 'check-circle'); document.getElementById('g-title').value = ''; loadMentorGroupList(); }
+                else showToast(d.error || 'Failed', 'alert-circle');
+            } catch (e) { showToast('Network error', 'alert-circle'); }
+        }
+        async function loadMentorGroupList() {
+            const el = document.getElementById('mentor-group-list');
+            if (!el) return;
+            const t = localStorage.getItem('abroadly_token');
+            if (!t) return;
+            try {
+                const r = await fetch('/api/mentor/group-sessions', { headers: { 'Authorization': 'Bearer ' + t } });
+                const list = await r.json();
+                if (!r.ok) throw new Error();
+                if (!list.length) { el.textContent = 'No group sessions yet.'; return; }
+                el.innerHTML = list.map((s) => {
+                    const when = s.scheduledAt ? new Date(s.scheduledAt).toLocaleString() : '—';
+                    const n = (s.participants && s.participants.length) || 0;
+                    return '<div class="bg-[#131A2A] border border-white/10 rounded-xl p-3 text-sm text-gray-300"><strong class="text-white">' + (s.title || '') + '</strong><br><span class="text-xs text-gray-500">' + when + ' · ' + n + ' / ' + s.maxSpots + ' · ' + s.status + '</span></div>';
+                }).join('');
+            } catch (e) { el.textContent = 'Could not load sessions.'; }
+        }
+        async function loadMentorCalendarView() {
+            const el = document.getElementById('calendar-events-list');
+            if (!el) return;
+            const t = localStorage.getItem('abroadly_token');
+            if (!t) return;
+            el.innerHTML = '<p class="text-gray-500 text-sm">Loading…</p>';
+            try {
+                const r = await fetch('/api/calendar/me', { headers: { 'Authorization': 'Bearer ' + t } });
+                const d = await r.json();
+                if (!r.ok) throw new Error();
+                const evs = d.events || [];
+                if (!evs.length) { el.innerHTML = '<p class="text-gray-500 text-sm">No upcoming items.</p>'; return; }
+                el.innerHTML = evs.map((e) => {
+                    const when = e.scheduledAt ? new Date(e.scheduledAt).toLocaleString() : '—';
+                    const label = e.sessionType === 'group' ? 'Group' : '1:1';
+                    return '<div class="bg-[#131A2A] border border-white/10 rounded-2xl p-4"><div class="text-xs text-[#F5C97A] font-bold">' + label + '</div><div class="font-semibold text-white">' + (e.title || '') + '</div><div class="text-sm text-gray-400">' + when + ' · ' + (e.counterpartName || 'Abroadly') + '</div></div>';
+                }).join('');
+            } catch (e) { el.innerHTML = '<p class="text-red-400 text-sm">Failed to load.</p>'; }
+        }
+        async function loadMentorNotifications() {
+            const listEl = document.getElementById('mentor-notifications-list');
+            const t = localStorage.getItem('abroadly_token');
+            if (!listEl || !t) return;
+            listEl.innerHTML = '<p class="text-gray-500 text-sm">Loading notifications...</p>';
+            try {
+                const r = await fetch('/api/notifications', { headers: { 'Authorization': 'Bearer ' + t } });
+                const d = await r.json();
+                if (!r.ok) throw new Error(d.error || 'Failed to load notifications.');
+                const notifications = Array.isArray(d.notifications) ? d.notifications : [];
+                if (!notifications.length) {
+                    listEl.innerHTML = '<p class="text-gray-500 text-sm">No notifications yet.</p>';
+                    return;
+                }
+                listEl.innerHTML = notifications.map((item) => {
+                    const colorClass = item.type === 'message'
+                        ? 'bg-blue-500/20 text-blue-400 border-blue-500/20'
+                        : 'bg-purple-500/20 text-purple-400 border-purple-500/20';
+                    const cardClass = item.isRead
+                        ? 'bg-[#131A2A] border-white/5 opacity-80'
+                        : 'bg-[#1A233A] border-[#F5C97A]/30';
+                    const icon = item.type === 'message' ? 'message-square' : 'bell-ring';
+                    const createdAt = item.createdAt ? new Date(item.createdAt).toLocaleString() : '';
+                    return `<div class="${cardClass} p-5 md:p-6 rounded-2xl border flex gap-4 md:gap-5 transition-colors">
+                        <div class="w-12 h-12 ${colorClass} rounded-full flex items-center justify-center shrink-0 border mt-1">
+                            <i data-lucide="${icon}" class="w-6 h-6"></i>
+                        </div>
+                        <div class="flex-1">
+                            <div class="flex justify-between items-start mb-1">
+                                <h4 class="text-white font-bold text-base">${item.title || 'Notification'}</h4>
+                                <p class="text-xs text-gray-500 font-medium">${createdAt}</p>
+                            </div>
+                            <p class="text-sm text-gray-300 leading-relaxed">${item.body || ''}</p>
+                        </div>
+                    </div>`;
+                }).join('');
+                if (window.lucide) lucide.createIcons();
+            } catch (error) {
+                listEl.innerHTML = '<p class="text-red-400 text-sm">Failed to load notifications.</p>';
+            }
+        }
+        async function refreshNotificationUnread() {
+            const t = localStorage.getItem('abroadly_token');
+            if (!t) return;
+            try {
+                const r = await fetch('/api/notifications/unread-count', { headers: { 'Authorization': 'Bearer ' + t } });
+                const d = await r.json();
+                const unread = parseInt(d.unread, 10) || 0;
+                const dot = document.getElementById('header-notif-unread-dot');
+                if (dot) {
+                    if (unread > 0) dot.classList.remove('hidden');
+                    else dot.classList.add('hidden');
+                }
+            } catch (e) {}
+        }
+        window.refreshMentorUnread = async function () {
+            const t = localStorage.getItem('abroadly_token');
+            if (!t) return;
+            try {
+                const r = await fetch('/api/messages/unread-count', { headers: { 'Authorization': 'Bearer ' + t } });
+                const d = await r.json();
+                const n = parseInt(d.unread, 10) || 0;
+                const a = document.getElementById('nav-msg-unread');
+                if (a) {
+                    if (n > 0) { a.textContent = n > 9 ? '9+' : String(n); a.classList.remove('hidden'); }
+                    else a.classList.add('hidden');
+                }
+                await refreshNotificationUnread();
+            } catch (e) {}
+        };
+    </script>
+
+    <!-- Incoming Call Notification -->
+    <div id="incoming-call-notif" class="hidden fixed top-6 right-6 z-[998] w-80 bg-gradient-to-br from-[#1A233A] to-[#0B0F19] border border-[#F5C97A]/30 rounded-2xl p-5 shadow-[0_0_40px_rgba(245,201,122,0.2)] backdrop-blur-xl">
+        <div class="flex items-center gap-3 mb-4">
+            <div class="w-12 h-12 bg-[#F5C97A]/20 rounded-full flex items-center justify-center border border-[#F5C97A]/40 animate-pulse">
+                <i data-lucide="phone-incoming" class="w-6 h-6 text-[#F5C97A]"></i>
+            </div>
+            <div>
+                <p class="font-bold text-white text-sm" id="incoming-caller-name">User</p>
+                <p class="text-xs text-gray-400" id="incoming-call-type">📹 Video Call</p>
+            </div>
+        </div>
+        <div class="flex gap-3">
+            <button onclick="declineIncomingCall()" class="flex-1 py-2.5 rounded-xl bg-red-600/80 hover:bg-red-600 text-white text-sm font-bold flex items-center justify-center gap-2">
+                <i data-lucide="phone-off" class="w-4 h-4"></i> Decline
+            </button>
+            <button onclick="acceptIncomingCall()" class="flex-1 py-2.5 rounded-xl bg-green-500/80 hover:bg-green-500 text-white text-sm font-bold flex items-center justify-center gap-2">
+                <i data-lucide="phone" class="w-4 h-4"></i> Accept
+            </button>
+        </div>
+    </div>
+
+    <!-- Mentor In-Call Video Overlay -->
+    <div id="m-call-overlay" class="hidden fixed inset-0 z-[999] bg-black flex flex-col">
+        <video id="m-remote-video" autoplay playsinline class="w-full h-full object-cover"></video>
+
+        <div id="m-audio-icon" class="hidden absolute inset-0 flex items-center justify-center bg-[#0B0F19]">
+            <div class="text-center">
+                <div class="w-28 h-28 bg-[#F5C97A]/20 rounded-full flex items-center justify-center mx-auto mb-4 border-2 border-[#F5C97A]/50 animate-pulse">
+                    <i data-lucide="phone-call" class="w-14 h-14 text-[#F5C97A]"></i>
+                </div>
+                <p class="text-white text-xl font-bold">User</p>
+                <p class="text-gray-400 text-sm mt-1" id="m-call-status">Connecting…</p>
+            </div>
+        </div>
+
+        <video id="m-local-video" autoplay playsinline muted class="absolute bottom-24 right-4 w-36 h-24 object-cover rounded-2xl border-2 border-white/30 shadow-2xl"></video>
+
+        <div class="absolute top-0 left-0 right-0 p-4 flex items-center justify-between bg-gradient-to-b from-black/70 to-transparent">
+            <div>
+                <p class="text-white font-bold text-lg">Live Session</p>
+                <p class="text-green-400 text-sm" id="m-call-status-top">Connecting…</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <div class="w-2 h-2 bg-red-500 rounded-full animate-pulse"></div>
+                <span class="text-white text-sm font-medium">LIVE</span>
+            </div>
+        </div>
+
+        <div class="absolute bottom-0 left-0 right-0 p-6 flex items-center justify-center gap-4 bg-gradient-to-t from-black/70 to-transparent">
+            <button id="m-btn-mic" onclick="toggleMentorMic()" class="w-14 h-14 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-all backdrop-blur">
+                <i data-lucide="mic" class="w-5 h-5"></i>
+            </button>
+            <button id="m-btn-cam" onclick="toggleMentorCam()" class="w-14 h-14 bg-white/20 hover:bg-white/30 rounded-full flex items-center justify-center text-white transition-all backdrop-blur">
+                <i data-lucide="camera" class="w-5 h-5"></i>
+            </button>
+            <button onclick="hangUpMentor()" class="w-20 h-14 bg-red-600 hover:bg-red-700 rounded-full flex items-center justify-center text-white transition-all shadow-lg shadow-red-600/40">
+                <i data-lucide="phone-off" class="w-6 h-6"></i>
+            </button>
+        </div>
+    </div>
+
+    <script src="shared-auth.js"></script>
+    <script src="dashboard-app.js"></script>
+</body>
+
+</html>

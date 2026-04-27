@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Abroadly — Admin Panel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { font-family: 'Inter', sans-serif; box-sizing: border-box; }
+        :root {
+            --bg: #080C14;
+            --border: rgba(255,255,255,0.07);
+            --gold: #F5C97A;
+        }
+        html, body { background: var(--bg); color: #e2e8f0; margin: 0; padding: 0; height: 100%; overflow: hidden; }
+        body::before {
+            content: '';
+            position: fixed; inset: 0;
+            background: radial-gradient(circle at top right, rgba(245,201,122,0.08) 0%, transparent 50%),
+                        radial-gradient(circle at bottom left, rgba(99,102,241,0.06) 0%, transparent 50%);
+            pointer-events: none; z-index: 0;
+            animation: glow-pulse 6s ease-in-out infinite;
+        }
+        @keyframes glow-pulse {
+            0%, 100% { opacity: 0.6; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.05); }
+        }
+        .glass { background: linear-gradient(135deg, rgba(19,28,46,0.85), rgba(8,12,20,0.95)); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,0.08); border-radius: 16px; box-shadow: 0 20px 40px -12px rgba(0,0,0,0.5); }
+        .glass-sm { background: linear-gradient(135deg, rgba(19,28,46,0.8), rgba(8,12,20,0.9)); backdrop-filter: blur(16px); border: 1px solid rgba(255,255,255,0.06); border-radius: 12px; box-shadow: 0 10px 30px -12px rgba(0,0,0,0.5); transition: transform 0.2s, box-shadow 0.2s; }
+        .glass-sm:hover { transform: translateY(-2px); box-shadow: 0 15px 35px -12px rgba(0,0,0,0.6), 0 0 20px rgba(245,201,122,0.05); border-color: rgba(245,201,122,0.2); }
+        #sidebar { width: 240px; background: rgba(8,12,20,0.85); border-right: 1px solid var(--border); display: flex; flex-direction: column; position: fixed; inset-y: 0; left: 0; z-index: 40; backdrop-filter: blur(24px); }
+        .sidebar-item { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 10px; cursor: pointer; transition: all 0.2s; font-size: 13px; font-weight: 500; color: #6b7280; border: none; background: transparent; width: 100%; text-align: left; }
+        .sidebar-item:hover, .sidebar-item.active { background: rgba(245,201,122,0.08); color: var(--gold); }
+        .sidebar-item.active { border-left: 2px solid var(--gold); }
+        .sidebar-item i { width: 16px; height: 16px; flex-shrink: 0; }
+        #main { margin-left: 240px; height: 100vh; overflow-y: auto; position: relative; z-index: 1; }
+        ::-webkit-scrollbar { width: 4px; } ::-webkit-scrollbar-track { background: transparent; } ::-webkit-scrollbar-thumb { background: rgba(245,201,122,0.2); border-radius: 10px; }
+        .badge-pending  { background: rgba(234,179,8,0.12);  color: #fbbf24; border: 1px solid rgba(234,179,8,0.25);  padding: 2px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+        .badge-approved { background: rgba(34,197,94,0.12);  color: #4ade80; border: 1px solid rgba(34,197,94,0.25);  padding: 2px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+        .badge-rejected { background: rgba(239,68,68,0.12);  color: #f87171; border: 1px solid rgba(239,68,68,0.25);  padding: 2px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+        .badge-mentor   { background: rgba(139,92,246,0.12); color: #c084fc; border: 1px solid rgba(139,92,246,0.25); padding: 2px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+        .badge-student  { background: rgba(59,130,246,0.12); color: #60a5fa; border: 1px solid rgba(59,130,246,0.25); padding: 2px 10px; border-radius: 100px; font-size: 11px; font-weight: 600; }
+        .btn { border: none; cursor: pointer; font-weight: 600; font-size: 12px; transition: all 0.2s; display: inline-flex; align-items: center; gap: 5px; border-radius: 8px; padding: 5px 12px; }
+        .btn-gold  { background: linear-gradient(135deg, #F5C97A, #f3bd57); color: #080C14; box-shadow: 0 4px 15px rgba(245,201,122,0.2); }
+        .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(245,201,122,0.3); }
+        .btn-green { background: rgba(34,197,94,0.12); color: #4ade80; border: 1px solid rgba(34,197,94,0.25); }
+        .btn-green:hover { background: rgba(34,197,94,0.22); }
+        .btn-red   { background: rgba(239,68,68,0.12); color: #f87171; border: 1px solid rgba(239,68,68,0.25); }
+        .btn-red:hover { background: rgba(239,68,68,0.22); }
+        .btn-ghost { background: rgba(255,255,255,0.05); color: #9ca3af; border: 1px solid var(--border); }
+        .btn-ghost:hover { background: rgba(255,255,255,0.1); color: white; }
+        .btn-icon { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: #6b7280; border-radius: 8px; padding: 5px; cursor: pointer; transition: all 0.2s; }
+        .btn-icon:hover { background: rgba(255,255,255,0.1); color: white; }
+        .btn-icon-red:hover { background: rgba(239,68,68,0.15); color: #f87171; border-color: rgba(239,68,68,0.3); }
+        .inp { background: rgba(255,255,255,0.04); border: 1px solid var(--border); color: white; border-radius: 10px; padding: 9px 14px; font-size: 13px; outline: none; width: 100%; transition: border-color 0.2s, box-shadow 0.2s; }
+        .inp::placeholder { color: #4b5563; }
+        .inp:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(245,201,122,0.1); }
+        select.inp option { background: #131C2E; }
+        table { border-collapse: collapse; width: 100%; }
+        th { font-size: 11px; color: #4b5563; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 12px 16px; text-align: left; border-bottom: 1px solid var(--border); }
+        td { padding: 14px 16px; font-size: 13px; border-bottom: 1px solid rgba(255,255,255,0.04); vertical-align: middle; }
+        tr:last-child td { border-bottom: none; }
+        tbody tr { transition: background 0.15s; }
+        tbody tr:hover td { background: rgba(255,255,255,0.025); }
+        .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); z-index: 200; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+        @keyframes fadeUp { from { opacity:0; transform:translateY(12px);} to { opacity:1; transform:translateY(0);} }
+        .fade-up { animation: fadeUp 0.35s ease forwards; }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.5} }
+        .pulse { animation: pulse 2s infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .stat-num { font-size: 2.25rem; font-weight: 800; line-height: 1; }
+        #login-screen { position: fixed; inset: 0; z-index: 999; background: var(--bg); display: flex; align-items: center; justify-content: center; }
+        #login-screen::before { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 70% 60% at 50% 0%, rgba(245,201,122,0.08), transparent 70%); }
+        #toast { position: fixed; bottom: 24px; right: 24px; z-index: 500; display: flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 12px; background: rgba(15,23,35,0.95); border: 1px solid var(--border); backdrop-filter: blur(16px); box-shadow: 0 8px 32px rgba(0,0,0,0.5); transform: translateY(20px); opacity: 0; transition: all 0.3s cubic-bezier(.34,1.56,.64,1); pointer-events: none; max-width: 340px; }
+        #toast.show { transform: translateY(0); opacity: 1; }
+    </style>
+</head>
+<body>
+
+<!-- LOGIN SCREEN -->
+<div id="login-screen">
+    <div class="glass fade-up" style="width:100%;max-width:380px;padding:2.5rem;position:relative;z-index:1;">
+        <div style="text-align:center;margin-bottom:2rem;">
+            <div style="width:52px;height:52px;background:rgba(245,201,122,0.12);border:1px solid rgba(245,201,122,0.25);border-radius:14px;display:inline-flex;align-items:center;justify-content:center;margin-bottom:1rem;">
+                <i data-lucide="shield-check" style="color:#F5C97A;width:26px;height:26px;"></i>
+            </div>
+            <h1 style="font-size:1.5rem;font-weight:800;color:white;margin:0 0 4px;">Admin Panel</h1>
+            <p style="color:#6b7280;font-size:13px;margin:0;">Abroadly Control Center</p>
+        </div>
+        <div style="margin-bottom:1.25rem;">
+            <label style="font-size:12px;color:#9ca3af;margin-bottom:6px;display:block;font-weight:500;">Admin Key</label>
+            <div style="position:relative;">
+                <i data-lucide="key" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:#6b7280;"></i>
+                <input type="password" id="admin-key-input" class="inp" placeholder="Enter your admin key..." style="padding-left:38px;" onkeydown="if(event.key==='Enter')adminLogin()">
+            </div>
+        </div>
+        <button onclick="adminLogin()" class="btn btn-gold" style="width:100%;justify-content:center;padding:11px;font-size:13px;border-radius:10px;">
+            <i data-lucide="log-in" style="width:15px;height:15px;"></i> Access Dashboard
+        </button>
+        <p id="login-error" style="color:#f87171;font-size:12px;text-align:center;margin-top:12px;display:none;background:rgba(239,68,68,0.1);padding:8px 12px;border-radius:8px;border:1px solid rgba(239,68,68,0.2);">
+            ❌ Invalid admin key. Please try again.
+        </p>
+    </div>
+</div>
+
+<!-- ADMIN APP -->
+<div id="admin-app" style="display:none;height:100vh;">
+
+    <!-- Sidebar -->
+    <div id="sidebar">
+        <div style="padding:20px 18px 14px;border-bottom:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:10px;">
+                <div style="width:34px;height:34px;background:rgba(245,201,122,0.12);border:1px solid rgba(245,201,122,0.2);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;">
+                    <i data-lucide="shield-check" style="color:#F5C97A;width:17px;height:17px;"></i>
+                </div>
+                <div>
+                    <div style="font-weight:800;font-size:14px;color:white;">Abroadly</div>
+                    <div style="font-size:10px;color:#F5C97A;font-weight:600;letter-spacing:0.05em;">ADMIN PANEL</div>
+                </div>
+            </div>
+        </div>
+        <nav style="padding:12px 10px;flex:1;">
+            <div style="font-size:10px;color:#4b5563;font-weight:600;letter-spacing:0.1em;padding:0 6px;margin-bottom:6px;">MANAGEMENT</div>
+            <button class="sidebar-item active" id="nav-users" onclick="showSection('users')">
+                <i data-lucide="users"></i> All Users
+                <span id="pending-count" style="margin-left:auto;background:rgba(234,179,8,0.15);color:#fbbf24;border-radius:100px;font-size:10px;font-weight:700;padding:1px 7px;display:none;"></span>
+            </button>
+            <button class="sidebar-item" id="nav-pending" onclick="showSection('pending')">
+                <i data-lucide="clock"></i> Pending Review
+            </button>
+            <button class="sidebar-item" id="nav-mentors" onclick="showSection('mentors')">
+                <i data-lucide="graduation-cap"></i> Mentors
+            </button>
+            <button class="sidebar-item" id="nav-students" onclick="showSection('students')">
+                <i data-lucide="book-open"></i> Students
+            </button>
+            <div style="font-size:10px;color:#4b5563;font-weight:600;letter-spacing:0.1em;padding:0 6px;margin:12px 0 6px;">SYSTEM</div>
+            <button class="sidebar-item" onclick="loadUsers()">
+                <i data-lucide="refresh-cw"></i> Refresh Data
+            </button>
+        </nav>
+        <div style="padding:12px 10px;border-top:1px solid var(--border);">
+            <button onclick="logout()" class="sidebar-item" style="color:#f87171;background:rgba(239,68,68,0.06);border:1px solid rgba(239,68,68,0.15);">
+                <i data-lucide="log-out" style="width:16px;height:16px;"></i> Logout
+            </button>
+        </div>
+    </div>
+
+    <!-- Main -->
+    <div id="main">
+        <header style="position:sticky;top:0;z-index:30;background:rgba(8,12,20,0.85);backdrop-filter:blur(20px);border-bottom:1px solid var(--border);padding:14px 28px;display:flex;align-items:center;justify-content:space-between;">
+            <div>
+                <h2 id="page-title" style="font-size:1.1rem;font-weight:700;color:white;margin:0;">All Users</h2>
+                <p style="font-size:12px;color:#6b7280;margin:2px 0 0;">Manage registrations &amp; applications</p>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+                <span id="pending-badge" style="display:none;" class="badge-pending pulse"></span>
+                <button onclick="loadUsers()" class="btn btn-ghost">
+                    <i data-lucide="refresh-cw" style="width:13px;height:13px;"></i> Refresh
+                </button>
+            </div>
+        </header>
+
+        <!-- Stats -->
+        <div style="padding:24px 28px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;">
+            <div class="glass-sm fade-up" style="padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <span style="font-size:12px;color:#6b7280;font-weight:500;">Total Users</span>
+                    <div style="width:32px;height:32px;background:rgba(255,255,255,0.05);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="users" style="width:15px;height:15px;color:#9ca3af;"></i>
+                    </div>
+                </div>
+                <div class="stat-num" id="stat-total" style="color:white;">—</div>
+            </div>
+            <div class="glass-sm fade-up" style="padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <span style="font-size:12px;color:#6b7280;font-weight:500;">Pending Review</span>
+                    <div style="width:32px;height:32px;background:rgba(234,179,8,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="clock" style="width:15px;height:15px;color:#fbbf24;"></i>
+                    </div>
+                </div>
+                <div class="stat-num" id="stat-pending" style="color:#fbbf24;">—</div>
+            </div>
+            <div class="glass-sm fade-up" style="padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <span style="font-size:12px;color:#6b7280;font-weight:500;">Approved</span>
+                    <div style="width:32px;height:32px;background:rgba(34,197,94,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="check-circle" style="width:15px;height:15px;color:#4ade80;"></i>
+                    </div>
+                </div>
+                <div class="stat-num" id="stat-approved" style="color:#4ade80;">—</div>
+            </div>
+            <div class="glass-sm fade-up" style="padding:20px;">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+                    <span style="font-size:12px;color:#6b7280;font-weight:500;">Rejected</span>
+                    <div style="width:32px;height:32px;background:rgba(239,68,68,0.1);border-radius:8px;display:flex;align-items:center;justify-content:center;">
+                        <i data-lucide="x-circle" style="width:15px;height:15px;color:#f87171;"></i>
+                    </div>
+                </div>
+                <div class="stat-num" id="stat-rejected" style="color:#f87171;">—</div>
+            </div>
+        </div>
+
+        <div style="padding:16px 28px 0;">
+            <div class="glass" style="padding:20px;">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px;">
+                    <div>
+                        <h3 style="font-size:1rem;font-weight:700;color:white;margin:0 0 4px;">Admin Broadcast Notifications</h3>
+                        <p style="font-size:12px;color:#6b7280;margin:0;">Send database-backed updates to all users, only students, or only mentors.</p>
+                    </div>
+                    <span class="badge-approved" style="white-space:nowrap;">Type: Admin</span>
+                </div>
+                <div style="display:grid;grid-template-columns:180px 1fr;gap:14px;margin-bottom:14px;">
+                    <div>
+                        <label style="font-size:12px;color:#9ca3af;font-weight:500;display:block;margin-bottom:8px;">Audience</label>
+                        <select id="broadcast-audience" class="inp">
+                            <option value="all">All users</option>
+                            <option value="students">Students only</option>
+                            <option value="mentors">Mentors only</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label style="font-size:12px;color:#9ca3af;font-weight:500;display:block;margin-bottom:8px;">Title</label>
+                        <input type="text" id="broadcast-title" class="inp" placeholder="e.g. Platform update">
+                    </div>
+                </div>
+                <div style="margin-bottom:14px;">
+                    <label style="font-size:12px;color:#9ca3af;font-weight:500;display:block;margin-bottom:8px;">Message</label>
+                    <textarea id="broadcast-body" class="inp" rows="4" placeholder="Write the admin notification that should appear in user dashboards..." style="resize:vertical;min-height:120px;"></textarea>
+                </div>
+                <div style="display:flex;justify-content:flex-end;">
+                    <button onclick="sendBroadcastNotification()" class="btn btn-gold" style="padding:10px 18px;">
+                        <i data-lucide="megaphone" style="width:14px;height:14px;"></i> Send Broadcast
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filters -->
+        <div style="padding:16px 28px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+            <div style="position:relative;flex:1;min-width:200px;max-width:320px;">
+                <i data-lucide="search" style="position:absolute;left:12px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#6b7280;pointer-events:none;"></i>
+                <input type="text" id="search-input" class="inp" placeholder="Search name or email..." style="padding-left:36px;" oninput="filterUsers()">
+            </div>
+            <select id="filter-status" class="inp" style="width:auto;min-width:150px;" onchange="filterUsers()">
+                <option value="">All Status</option>
+                <option value="Pending">⏳ Pending</option>
+                <option value="Approved">✅ Approved</option>
+                <option value="Rejected">❌ Rejected</option>
+            </select>
+            <select id="filter-role" class="inp" style="width:auto;min-width:140px;" onchange="filterUsers()">
+                <option value="">All Roles</option>
+                <option value="mentor">🎓 Mentors</option>
+                <option value="student">📚 Students</option>
+            </select>
+            <span id="result-count" style="font-size:12px;color:#6b7280;margin-left:auto;"></span>
+        </div>
+
+        <!-- Table -->
+        <div style="padding:0 28px 28px;">
+            <div class="glass" style="overflow:hidden;">
+                <div style="overflow-x:auto;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Role</th>
+                                <th>Application Status</th>
+                                <th>Email Verified</th>
+                                <th>Joined</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody id="users-table">
+                            <tr>
+                                <td colspan="6" style="text-align:center;padding:60px;color:#4b5563;">
+                                    <div style="width:12px;height:12px;border:2px solid #F5C97A;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;margin-right:8px;"></div>
+                                    Loading users...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- REJECT MODAL -->
+<div id="reject-modal" class="modal-bg" style="display:none;">
+    <div class="glass fade-up" style="width:100%;max-width:460px;padding:28px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <div>
+                <h3 style="font-size:1rem;font-weight:700;color:white;margin:0 0 4px;">Reject Application</h3>
+                <p style="font-size:12px;color:#6b7280;margin:0;">The user will be blocked from logging in.</p>
+            </div>
+            <button onclick="closeModal('reject-modal')" class="btn-icon"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+        </div>
+        <div style="background:rgba(239,68,68,0.08);border:1px solid rgba(239,68,68,0.2);border-radius:10px;padding:12px 14px;margin-bottom:20px;font-size:13px;color:#fca5a5;">
+            Rejecting: <strong id="reject-user-name" style="color:white;"></strong>
+        </div>
+        <div style="margin-bottom:20px;">
+            <label style="font-size:12px;color:#9ca3af;font-weight:500;display:block;margin-bottom:8px;">Rejection Reason <span style="color:#f87171;">*</span></label>
+            <textarea id="reject-reason" class="inp" rows="5" placeholder="e.g. Documents are unclear. Please resubmit with higher quality scans." style="resize:vertical;min-height:110px;"></textarea>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button onclick="closeModal('reject-modal')" class="btn btn-ghost">Cancel</button>
+            <button onclick="confirmReject()" class="btn btn-red" style="padding:9px 18px;">
+                <i data-lucide="x-circle" style="width:14px;height:14px;"></i> Confirm Rejection
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- EMAIL MODAL -->
+<div id="email-modal" class="modal-bg" style="display:none;">
+    <div class="glass fade-up" style="width:100%;max-width:480px;padding:28px;">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;">
+            <div>
+                <h3 style="font-size:1rem;font-weight:700;color:white;margin:0 0 4px;">Send Email</h3>
+                <p style="font-size:12px;color:#6b7280;margin:0;">Send a custom message to the user.</p>
+            </div>
+            <button onclick="closeModal('email-modal')" class="btn-icon"><i data-lucide="x" style="width:16px;height:16px;"></i></button>
+        </div>
+        <div style="background:rgba(99,102,241,0.08);border:1px solid rgba(99,102,241,0.2);border-radius:10px;padding:10px 14px;margin-bottom:20px;font-size:12px;color:#a5b4fc;">
+            To: <strong id="email-user-name" style="color:white;"></strong>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:14px;margin-bottom:20px;">
+            <div>
+                <label style="font-size:12px;color:#9ca3af;font-weight:500;display:block;margin-bottom:8px;">Subject</label>
+                <input type="text" id="email-subject" class="inp" placeholder="e.g. Application Update — Abroadly">
+            </div>
+            <div>
+                <label style="font-size:12px;color:#9ca3af;font-weight:500;display:block;margin-bottom:8px;">Message</label>
+                <textarea id="email-body" class="inp" rows="6" placeholder="Write your message here..." style="resize:vertical;min-height:130px;"></textarea>
+            </div>
+        </div>
+        <div style="display:flex;gap:10px;justify-content:flex-end;">
+            <button onclick="closeModal('email-modal')" class="btn btn-ghost">Cancel</button>
+            <button onclick="confirmEmail()" class="btn btn-gold" style="padding:9px 18px;">
+                <i data-lucide="send" style="width:14px;height:14px;"></i> Send Email
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast">
+    <i id="toast-icon" data-lucide="check-circle" style="width:18px;height:18px;color:#F5C97A;flex-shrink:0;"></i>
+    <span id="toast-msg" style="font-size:13px;font-weight:500;color:white;"></span>
+</div>
+
+<script>
+    const API = 'http://localhost:3000';
+    let ADMIN_KEY = '';
+    let allUsers = [];
+    let pendingRejectId = null;
+    let pendingEmailId = null;
+
+    // AUTH
+    function adminLogin() {
+        const key = document.getElementById('admin-key-input').value.trim();
+        const errEl = document.getElementById('login-error');
+        if (!key) { errEl.style.display='block'; errEl.textContent='⚠️ Please enter the admin key.'; return; }
+        errEl.style.display = 'none';
+        ADMIN_KEY = key;
+        fetch(API + '/api/admin/users', { headers: { 'x-admin-key': key } })
+            .then(function(r) { if (!r.ok) throw new Error('forbidden'); return r.json(); })
+            .then(function(users) {
+                document.getElementById('login-screen').style.display = 'none';
+                document.getElementById('admin-app').style.display = 'flex';
+                processUsers(users);
+                lucide.createIcons();
+            })
+            .catch(function() {
+                errEl.style.display = 'block';
+                errEl.textContent = '❌ Invalid admin key. Please try again.';
+            });
+    }
+
+    function logout() {
+        ADMIN_KEY = ''; allUsers = [];
+        document.getElementById('admin-app').style.display = 'none';
+        document.getElementById('login-screen').style.display = 'flex';
+        document.getElementById('admin-key-input').value = '';
+    }
+
+    // SECTIONS
+    function showSection(sec) {
+        document.querySelectorAll('.sidebar-item').forEach(function(el) { el.classList.remove('active'); });
+        var navEl = document.getElementById('nav-' + sec);
+        if (navEl) navEl.classList.add('active');
+        var titles = { users:'All Users', pending:'Pending Review', mentors:'Mentors', students:'Students' };
+        document.getElementById('page-title').textContent = titles[sec] || 'Users';
+        var roleMap = { mentors:'mentor', students:'student' };
+        document.getElementById('filter-status').value = (sec === 'pending') ? 'Pending' : '';
+        document.getElementById('filter-role').value = roleMap[sec] || '';
+        filterUsers();
+    }
+
+    // DATA
+    function loadUsers() {
+        document.getElementById('users-table').innerHTML = '<tr><td colspan="6" style="text-align:center;padding:60px;color:#4b5563;"><div style="width:12px;height:12px;border:2px solid #F5C97A;border-top-color:transparent;border-radius:50%;animation:spin 0.8s linear infinite;display:inline-block;margin-right:8px;"></div>Loading...</td></tr>';
+        fetch(API + '/api/admin/users', { headers: { 'x-admin-key': ADMIN_KEY } })
+            .then(function(r) { return r.json(); })
+            .then(processUsers)
+            .catch(function() { showToast('Failed to reload users', 'alert-circle'); });
+    }
+
+    function processUsers(users) {
+        allUsers = users;
+        var pending  = users.filter(function(u) { return u.applicationStatus === 'Pending'; }).length;
+        var approved = users.filter(function(u) { return u.applicationStatus === 'Approved'; }).length;
+        var rejected = users.filter(function(u) { return u.applicationStatus === 'Rejected'; }).length;
+        document.getElementById('stat-total').textContent    = users.length;
+        document.getElementById('stat-pending').textContent  = pending;
+        document.getElementById('stat-approved').textContent = approved;
+        document.getElementById('stat-rejected').textContent = rejected;
+        var badge = document.getElementById('pending-badge');
+        var cnt   = document.getElementById('pending-count');
+        if (pending > 0) {
+            badge.textContent = pending + ' Pending'; badge.style.display = 'inline';
+            cnt.textContent = pending; cnt.style.display = 'inline';
+        } else {
+            badge.style.display = 'none'; cnt.style.display = 'none';
+        }
+        filterUsers();
+    }
+
+    function filterUsers() {
+        var search = (document.getElementById('search-input').value || '').toLowerCase();
+        var status = document.getElementById('filter-status').value;
+        var role   = document.getElementById('filter-role').value;
+        var filtered = allUsers.filter(function(u) {
+            var ms  = !search || (u.name||'').toLowerCase().indexOf(search) > -1 || (u.email||'').toLowerCase().indexOf(search) > -1;
+            var mr  = !role   || u.role === role;
+            var mst = !status || (u.applicationStatus || 'Pending') === status;
+            return ms && mr && mst;
+        });
+        document.getElementById('result-count').textContent = filtered.length + ' result' + (filtered.length !== 1 ? 's' : '');
+        renderTable(filtered);
+    }
+
+    function renderTable(users) {
+        var tbody = document.getElementById('users-table');
+        if (!users.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:60px;color:#4b5563;font-size:13px;">No users found.</td></tr>';
+            return;
+        }
+        var rows = '';
+        for (var i = 0; i < users.length; i++) {
+            var u = users[i];
+            var status  = u.applicationStatus || 'Pending';
+            var bClass  = status === 'Approved' ? 'badge-approved' : status === 'Rejected' ? 'badge-rejected' : 'badge-pending';
+            var rClass  = u.role === 'mentor' ? 'badge-mentor' : 'badge-student';
+            var avatar  = u.avatar || ('https://ui-avatars.com/api/?name=' + encodeURIComponent(u.name || 'U') + '&background=random&color=fff&size=64');
+            var joined  = u.createdAt ? new Date(u.createdAt).toLocaleDateString('en-GB', {day:'numeric',month:'short',year:'numeric'}) : 'N/A';
+            var emailVer = u.isVerified
+                ? '<span style="color:#4ade80;font-size:12px;">✓ Verified</span>'
+                : '<span style="color:#6b7280;font-size:12px;">⏳ Pending</span>';
+            var safeName = (u.name || '').replace(/'/g, "\\'");
+            var approveBtn = (status !== 'Approved') ? '<button onclick="approveUser(\'' + u._id + '\',\'' + safeName + '\')" class="btn btn-green"><i data-lucide="check" style="width:12px;height:12px;"></i> Approve</button>' : '';
+            var rejectBtn  = (status !== 'Rejected') ? '<button onclick="openRejectModal(\'' + u._id + '\',\'' + safeName + '\')" class="btn btn-red"><i data-lucide="x" style="width:12px;height:12px;"></i> Reject</button>' : '';
+            var emailBtn   = '<button onclick="openEmailModal(\'' + u._id + '\',\'' + safeName + '\',\'' + u.email + '\')" class="btn btn-ghost"><i data-lucide="mail" style="width:12px;height:12px;"></i></button>';
+            var deleteBtn  = '<button onclick="deleteUser(\'' + u._id + '\',\'' + safeName + '\')" class="btn-icon btn-icon-red"><i data-lucide="trash-2" style="width:13px;height:13px;"></i></button>';
+            var remarkHtml = u.adminRemarks ? '<div style="font-size:10px;color:#f87171;margin-top:3px;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="' + u.adminRemarks + '">⚠ ' + u.adminRemarks + '</div>' : '';
+            rows += '<tr class="fade-up"><td><div style="display:flex;align-items:center;gap:12px;"><img src="' + avatar + '" style="width:38px;height:38px;border-radius:50%;object-fit:cover;border:1px solid rgba(255,255,255,0.1);flex-shrink:0;"><div><div style="font-weight:600;color:white;font-size:13px;">' + (u.name||'—') + '</div><div style="font-size:11px;color:#6b7280;margin-top:1px;">' + u.email + '</div>' + remarkHtml + '</div></div></td><td><span class="' + rClass + '">' + (u.role||'student') + '</span></td><td><span class="' + bClass + '">' + status + '</span></td><td>' + emailVer + '</td><td style="color:#9ca3af;font-size:12px;">' + joined + '</td><td><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">' + approveBtn + rejectBtn + emailBtn + deleteBtn + '</div></td></tr>';
+        }
+        tbody.innerHTML = rows;
+        lucide.createIcons();
+    }
+
+    // ACTIONS
+    async function approveUser(id, name) {
+        try {
+            var r = await fetch(API + '/api/admin/users/' + id, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
+                body: JSON.stringify({ applicationStatus: 'Approved', adminRemarks: '' })
+            });
+            if (!r.ok) throw new Error();
+            showToast('✅ ' + name + ' approved!', 'check-circle');
+            loadUsers();
+        } catch(e) { showToast('Failed to approve user', 'alert-circle'); }
+    }
+
+    function openRejectModal(id, name) {
+        pendingRejectId = id;
+        document.getElementById('reject-user-name').textContent = name;
+        document.getElementById('reject-reason').value = '';
+        document.getElementById('reject-modal').style.display = 'flex';
+        lucide.createIcons();
+    }
+
+    async function confirmReject() {
+        var reason = document.getElementById('reject-reason').value.trim();
+        if (!reason) { showToast('Please provide a rejection reason.', 'alert-triangle'); return; }
+        try {
+            var r = await fetch(API + '/api/admin/users/' + pendingRejectId, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
+                body: JSON.stringify({ applicationStatus: 'Rejected', adminRemarks: reason })
+            });
+            if (!r.ok) throw new Error();
+            closeModal('reject-modal');
+            showToast('Application rejected. User will see the reason on login.', 'x-circle');
+            loadUsers();
+        } catch(e) { showToast('Failed to reject user', 'alert-circle'); }
+    }
+
+    function openEmailModal(id, name, email) {
+        pendingEmailId = id;
+        document.getElementById('email-user-name').textContent = name + ' <' + email + '>';
+        document.getElementById('email-subject').value = '';
+        document.getElementById('email-body').value = '';
+        document.getElementById('email-modal').style.display = 'flex';
+        lucide.createIcons();
+    }
+
+    async function confirmEmail() {
+        var subject = document.getElementById('email-subject').value.trim();
+        var message = document.getElementById('email-body').value.trim();
+        if (!subject || !message) { showToast('Subject and message are required.', 'alert-triangle'); return; }
+        try {
+            var r = await fetch(API + '/api/admin/message/' + pendingEmailId, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
+                body: JSON.stringify({ subject: subject, message: message })
+            });
+            if (!r.ok) throw new Error();
+            closeModal('email-modal');
+            showToast('Email sent successfully!', 'send');
+        } catch(e) { showToast('Failed to send email', 'alert-circle'); }
+    }
+
+    async function sendBroadcastNotification() {
+        var audience = document.getElementById('broadcast-audience').value;
+        var title = document.getElementById('broadcast-title').value.trim();
+        var body = document.getElementById('broadcast-body').value.trim();
+        if (!title || !body) {
+            showToast('Broadcast title and message are required.', 'alert-triangle');
+            return;
+        }
+        try {
+            var r = await fetch(API + '/api/admin/notifications/broadcast', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'x-admin-key': ADMIN_KEY },
+                body: JSON.stringify({ audience: audience, title: title, body: body })
+            });
+            var data = await r.json();
+            if (!r.ok) throw new Error(data.error || 'Failed to send broadcast');
+            document.getElementById('broadcast-title').value = '';
+            document.getElementById('broadcast-body').value = '';
+            showToast('Broadcast sent to ' + (data.recipients || 0) + ' accounts.', 'send');
+        } catch (e) {
+            showToast(e.message || 'Failed to send broadcast', 'alert-circle');
+        }
+    }
+
+    async function deleteUser(id, name) {
+        if (!confirm('Permanently delete "' + name + '"? This cannot be undone.')) return;
+        try {
+            var r = await fetch(API + '/api/admin/users/' + id, { method: 'DELETE', headers: { 'x-admin-key': ADMIN_KEY } });
+            if (!r.ok) throw new Error();
+            showToast(name + ' deleted.', 'trash-2');
+            loadUsers();
+        } catch(e) { showToast('Failed to delete user', 'alert-circle'); }
+    }
+
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    // TOAST
+    var toastTimer;
+    function showToast(msg, icon) {
+        icon = icon || 'check-circle';
+        var t = document.getElementById('toast');
+        document.getElementById('toast-msg').textContent = msg;
+        var ico = document.getElementById('toast-icon');
+        ico.setAttribute('data-lucide', icon);
+        var colorMap = { 'check-circle':'#4ade80','x-circle':'#f87171','send':'#60a5fa','trash-2':'#f87171','alert-circle':'#fbbf24','alert-triangle':'#fbbf24' };
+        ico.style.color = colorMap[icon] || '#F5C97A';
+        lucide.createIcons({ root: t });
+        t.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function() { t.classList.remove('show'); }, 4000);
+    }
+
+    window.onload = function() { lucide.createIcons(); };
+</script>
+</body>
+</html>
